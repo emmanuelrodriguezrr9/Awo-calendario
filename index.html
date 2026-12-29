@@ -416,7 +416,7 @@
           <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">1</span>
           Tipo de sesión
         </div>
-        <div id="service-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="service-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- Step 2: Date Selection -->
@@ -424,7 +424,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
             <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">2</span>
-            Elige el día
+            Elige el día (Lunes a Viernes)
           </div>
           <span id="selected-month-label" class="text-xs font-semibold text-slate-500 capitalize"></span>
         </div>
@@ -436,7 +436,7 @@
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
             <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">3</span>
-            Horarios disponibles
+            Horarios disponibles (5:00 AM – 6:00 PM · Por hora)
           </div>
           <div class="flex items-center gap-3 text-xs text-slate-500">
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Disponible</span>
@@ -510,12 +510,12 @@
 
         <div class="space-y-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Elige tu modalidad virtual</h3>
-          <div id="virtual-services-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div id="virtual-services-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Horarios virtuales disponibles</h3>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Horarios virtuales disponibles (4:00 AM – 4:00 PM)</h3>
             <select id="virtual-date-select" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
           <div id="virtual-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -752,7 +752,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'awo_calendario_state_v4';
+      const STORAGE_KEY = 'awo_calendario_state_v6';
 
       const VIRTUAL_SERVICES = [
         {
@@ -768,13 +768,6 @@
           duration: '30 min',
           tag: 'Diagnóstico',
           description: 'Revisión de objetivos, test de movilidad y armado de rutina.'
-        },
-        {
-          id: 'virtual_hiit',
-          name: 'Cardio & Core Express',
-          duration: '40 min',
-          tag: 'Sin equipamiento',
-          description: 'Sesión metabólica de alta energía para activar todo el cuerpo.'
         }
       ];
 
@@ -814,42 +807,53 @@
       const SERVICES = [
         {
           id: 'personal',
-          name: 'Entrenamiento 1 a 1',
+          name: 'Entrenamiento Presencial',
           duration: '60 min',
-          capacity: 1,
-          tag: 'Personalizado',
-          description: 'Sesión individual adaptada a tu nivel y objetivos.',
+          capacity: 4,
+          tag: 'Lunes a Viernes · Máx. 4 cupos / hora',
+          description: 'Entrenamiento presencial por horas de 5:00 AM a 6:00 PM.',
           icon: 'user-check'
         },
         {
-          id: 'eval',
-          name: 'Evaluación Inicial',
-          duration: '45 min',
-          capacity: 1,
-          tag: 'Diagnóstico',
-          description: 'Medición de movilidad, fuerza y diseño de tu plan.',
-          icon: 'clipboard-list'
-        },
-        {
-          id: 'group',
-          name: 'Clase Grupal Funcional',
+          id: 'courtesy',
+          name: 'Clase de cortesía',
           duration: '60 min',
-          capacity: 6,
-          tag: 'Máx. 6 personas',
-          description: 'Entrenamiento dinámico de fuerza y acondicionamiento.',
-          icon: 'users'
+          capacity: 4,
+          tag: 'Primera clase gratis',
+          description: 'Ven a probar tu primera sesión presencial sin costo.',
+          icon: 'gift'
         }
       ];
 
-      const TIME_SLOTS = ['07:00', '08:30', '10:00', '12:00', '16:00', '17:30', '19:00', '20:30'];
+      // Horario presencial por horas: Lunes a Viernes de 5:00 AM a 6:00 PM
+      const TIME_SLOTS = [
+        '05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
+        '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
+      ];
+
+      function formatHourLabel(time24) {
+        const parts = String(time24 || '').split(':');
+        if (parts.length !== 2) return time24;
+        const h = parseInt(parts[0], 10);
+        const m = parts[1];
+        if (isNaN(h)) return time24;
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}:${m} ${period}`;
+      }
 
       function buildUpcomingDays(count) {
         const days = [];
         const base = new Date();
         base.setHours(0, 0, 0, 0);
-        for (let i = 0; i < count; i++) {
+        const todayIso = base.toISOString().slice(0, 10);
+        let offset = 0;
+        while (days.length < count && offset < 30) {
           const d = new Date(base);
-          d.setDate(base.getDate() + i);
+          d.setDate(base.getDate() + offset);
+          const dow = d.getDay();
+          offset++;
+          if (dow === 0 || dow === 6) continue; // Solo Lunes a Viernes
           const iso = d.toISOString().slice(0, 10);
           const weekday = d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
           const dayNum = d.getDate();
@@ -857,7 +861,7 @@
           const fullLabel = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
           days.push({
             iso,
-            weekday: i === 0 ? 'Hoy' : weekday,
+            weekday: iso === todayIso ? 'Hoy' : weekday,
             dayNum,
             monthShort,
             fullLabel: fullLabel.charAt(0).toUpperCase() + fullLabel.slice(1)
@@ -882,10 +886,7 @@
           trainerDateIso: todayIso,
           trainerFilterService: 'all',
           showMyBookings: false,
-          blockedSlots: {
-            [`${todayIso}|12:00`]: true,
-            [`${tomorrowIso}|20:30`]: true
-          },
+          blockedSlots: {},
           routines: [],
           draftExercises: [{ name: '', setsReps: '', notes: '' }],
           paymentReminders: [
@@ -937,7 +938,7 @@
               id: 'b_demo_1',
               serviceId: 'personal',
               dateIso: todayIso,
-              time: '08:30',
+              time: '08:00',
               clientName: 'Carlos Méndez',
               phone: '+34 612 345 678',
               modality: 'Presencial',
@@ -948,9 +949,9 @@
             },
             {
               id: 'b_demo_2',
-              serviceId: 'group',
+              serviceId: 'personal',
               dateIso: todayIso,
-              time: '19:00',
+              time: '17:00',
               clientName: 'Laura Gómez',
               phone: '+34 645 987 321',
               modality: 'Presencial',
@@ -961,9 +962,9 @@
             },
             {
               id: 'b_demo_3',
-              serviceId: 'group',
+              serviceId: 'courtesy',
               dateIso: todayIso,
-              time: '19:00',
+              time: '17:00',
               clientName: 'Diego Ruiz',
               phone: '+34 699 111 222',
               modality: 'Presencial',
@@ -1147,17 +1148,13 @@
           return { available: true, reason: 'Disponible', remaining: service.capacity, capacity: service.capacity };
         }
 
-        const existingServiceId = existing[0].serviceId;
-        if (existingServiceId !== serviceId) {
-          return { available: false, reason: 'Ocupado', remaining: 0, capacity: service.capacity };
-        }
-
-        const remaining = service.capacity - existing.length;
+        const capacity = Math.max(4, service.capacity || 4);
+        const remaining = capacity - existing.length;
         if (remaining <= 0) {
-          return { available: false, reason: 'Completo', remaining: 0, capacity: service.capacity };
+          return { available: false, reason: 'Completo', remaining: 0, capacity };
         }
 
-        return { available: true, reason: 'Disponible', remaining, capacity: service.capacity };
+        return { available: true, reason: 'Disponible', remaining, capacity };
       }
 
       function renderMode() {
@@ -1236,7 +1233,7 @@
             return `
               <div class="p-3.5 rounded-2xl border border-emerald-500 bg-emerald-50 flex flex-col justify-between gap-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-base font-extrabold text-emerald-950">${time}</span>
+                  <span class="text-base font-extrabold text-emerald-950">${formatHourLabel(time)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950">Tu reserva</span>
                 </div>
                 <span class="text-xs text-emerald-800 font-medium truncate">${escapeHtml(getService(myBooking.serviceId).name)}</span>
@@ -1249,7 +1246,7 @@
               <button type="button" disabled
                 class="p-3.5 rounded-2xl border border-slate-200 bg-slate-100/80 text-left opacity-65 cursor-not-allowed flex flex-col justify-between gap-1.5">
                 <div class="flex items-center justify-between w-full">
-                  <span class="text-base font-bold text-slate-400 line-through">${time}</span>
+                  <span class="text-base font-bold text-slate-400 line-through">${formatHourLabel(time)}</span>
                   <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(avail.reason)}</span>
                 </div>
                 <span class="text-xs text-slate-400">No disponible</span>
@@ -1257,15 +1254,13 @@
             `;
           }
 
-          const spotsLabel = avail.capacity > 1
-            ? `${avail.remaining} de ${avail.capacity} cupos`
-            : '1 cupo libre';
+          const spotsLabel = `${avail.remaining} de ${avail.capacity} cupos`;
 
           return `
             <button type="button" data-book-time="${time}"
               class="group p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition-all shadow-sm flex flex-col justify-between gap-1.5">
               <div class="flex items-center justify-between w-full">
-                <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">${time}</span>
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">${formatHourLabel(time)}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               </div>
               <span class="text-xs font-medium text-slate-500">${spotsLabel}</span>
@@ -1353,7 +1348,7 @@
                   : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800'
               }">
               <div>
-                <div class="text-sm font-bold">${time}</div>
+                <div class="text-sm font-bold">${formatHourLabel(time)}</div>
                 <div class="text-[11px] ${isBlocked ? 'text-amber-700' : 'text-slate-500'}">
                   ${isBlocked ? 'Bloqueado' : count > 0 ? `${count} reserva(s)` : 'Abierto'}
                 </div>
@@ -1621,7 +1616,10 @@
           <option value="${d.iso}" ${d.iso === state.virtualDateIso ? 'selected' : ''}>${escapeHtml(d.fullLabel)}</option>
         `).join('');
 
-        const virtualTimes = ['07:00', '08:30', '10:00', '12:00', '16:00', '17:30', '19:00', '20:30'];
+        const virtualTimes = [
+          '04:00', '05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00',
+          '12:00', '13:00', '14:00', '15:00', '16:00'
+        ];
         virtualSlotsGrid.innerHTML = virtualTimes.map(time => {
           const key = `${state.virtualDateIso}|${time}`;
           const isBlocked = !!state.blockedSlots[key];
@@ -1630,7 +1628,7 @@
           if (isBusy) {
             return `
               <button type="button" disabled class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-left opacity-60 cursor-not-allowed">
-                <div class="text-sm font-bold text-slate-400 line-through">${time}</div>
+                <div class="text-sm font-bold text-slate-400 line-through">${formatHourLabel(time)}</div>
                 <div class="text-[11px] text-slate-400">No disponible</div>
               </button>
             `;
@@ -1639,7 +1637,7 @@
             <button type="button" data-book-virtual-time="${time}"
               class="p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition-all shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-extrabold text-slate-900">${time}</span>
+                <span class="text-sm font-extrabold text-slate-900">${formatHourLabel(time)}</span>
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Online</span>
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">Reservar videollamada</div>
@@ -1714,7 +1712,7 @@
           time
         };
         modalServiceTitle.textContent = `${service.name} (${service.duration})`;
-        modalDatetimeLabel.textContent = `${day.fullLabel} · ${time} hrs`;
+        modalDatetimeLabel.textContent = `${day.fullLabel} · ${formatHourLabel(time)}`;
         bookingModal.classList.remove('hidden');
         bookingModal.classList.add('flex');
         inputName.focus();
@@ -1801,7 +1799,7 @@
           time: btn.dataset.bookVirtualTime
         };
         modalServiceTitle.textContent = `${service.name} (${service.duration})`;
-        modalDatetimeLabel.textContent = `${day.fullLabel} · ${btn.dataset.bookVirtualTime} hrs`;
+        modalDatetimeLabel.textContent = `${day.fullLabel} · ${formatHourLabel(btn.dataset.bookVirtualTime)}`;
         inputModality.value = 'Online';
         bookingModal.classList.remove('hidden');
         bookingModal.classList.add('flex');
