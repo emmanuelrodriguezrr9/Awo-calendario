@@ -546,10 +546,20 @@
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Panel del Entrenador</h2>
           <p class="text-sm text-slate-500">Gestiona tus reservas confirmadas y bloquea horarios en los que no estés disponible.</p>
         </div>
-        <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          Restablecer datos demo
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-change-pin" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Cambiar PIN
+          </button>
+          <button id="btn-lock-trainer" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            Bloquear panel
+          </button>
+          <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Restablecer demo
+          </button>
+        </div>
       </div>
 
       <!-- KPIs -->
@@ -596,6 +606,31 @@
         <div id="trainer-bookings-list" class="space-y-2.5"></div>
       </div>
 
+      <!-- Trainer Session Packages / Bonos -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="ticket" class="w-4 h-4 text-emerald-600"></i>
+            Control de paquetes / bonos de clases
+          </h3>
+          <p class="text-xs text-slate-500">Descuenta cada sesión asistida y avisa por WhatsApp cuando al cliente le queden pocas clases.</p>
+        </div>
+        <form id="trainer-package-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="pkg-client-name" type="text" required placeholder="Cliente (ej. Carlos Méndez)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pkg-client-phone" type="tel" placeholder="WhatsApp (+57...)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="pkg-total-sessions" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="8">Paquete 8 clases</option>
+            <option value="12">Paquete 12 clases</option>
+            <option value="16">Paquete 16 clases</option>
+            <option value="20">Paquete 20 clases</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors">
+            Agregar paquete
+          </button>
+        </form>
+        <div id="trainer-packages-list" class="space-y-2.5"></div>
+      </div>
+
       <!-- Trainer Payment Reminders -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
@@ -610,9 +645,9 @@
 
         <form id="trainer-payment-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
           <input id="pay-client-name" type="text" required placeholder="Cliente (ej. Carlos Méndez)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="pay-client-phone" type="tel" placeholder="WhatsApp (ej. +34612345678)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pay-client-phone" type="tel" placeholder="WhatsApp (ej. +573001234567)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <input id="pay-concept" type="text" required placeholder="Concepto (ej. Bono 8 sesiones)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="pay-amount" type="text" required placeholder="Monto (ej. $120)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pay-amount" type="text" required placeholder="Monto (ej. $320.000)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-bold transition-colors">
             Crear recordatorio
           </button>
@@ -685,6 +720,32 @@
 
   </main>
 
+  <!-- Trainer PIN Modal -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 mb-1">Acceso protegido</span>
+          <h3 id="pin-modal-title" class="text-lg font-bold text-slate-900">PIN del Entrenador</h3>
+          <p id="pin-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Ingresa tu PIN para administrar agenda, pagos y rutinas.</p>
+        </div>
+        <button id="btn-close-pin-modal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="pin-form" class="space-y-3">
+        <input id="input-pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-bold tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p id="pin-error" class="hidden text-xs font-semibold text-rose-600 text-center"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btn-cancel-pin-modal" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button id="btn-submit-pin" type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950">Entrar</button>
+        </div>
+      </form>
+      <p id="pin-default-hint" class="text-[11px] text-slate-400 text-center">PIN inicial de demostración: <strong>2026</strong> (puedes cambiarlo dentro del panel).</p>
+    </div>
+  </div>
+
   <!-- Booking Confirmation Modal -->
   <div id="booking-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -708,7 +769,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="input-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Teléfono *</label>
-            <input id="input-phone" type="tel" required placeholder="+34 600 123 456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="input-phone" type="tel" required placeholder="+57 300 123 4567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label for="input-modality" class="block text-xs font-semibold text-slate-700 mb-1">Modalidad</label>
@@ -724,7 +785,7 @@
           <select id="input-payment-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="pending">Pagar al llegar / Recordarme pago</option>
             <option value="package">Incluido en mi bono mensual</option>
-            <option value="paid">Ya pagado (Transferencia / Bizum)</option>
+            <option value="paid">Ya pagado (Nequi / Daviplata / Bancolombia)</option>
           </select>
         </div>
 
@@ -752,7 +813,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'awo_calendario_state_v6';
+      const STORAGE_KEY = 'awo_calendario_state_v7';
 
       const VIRTUAL_SERVICES = [
         {
@@ -799,9 +860,9 @@
       ];
 
       const SUPPLEMENTS_CATALOG = [
-        { id: 'whey', name: 'Proteína Whey Isolate', price: '$45', note: 'Recuperación muscular' },
-        { id: 'creatine', name: 'Creatina Monohidratada', price: '$28', note: 'Fuerza y rendimiento' },
-        { id: 'magnesium', name: 'Magnesio + Electrolitos', price: '$22', note: 'Hidratación y descanso' }
+        { id: 'whey', name: 'Proteína Whey Isolate', price: '$180.000 COP', note: 'Recuperación muscular' },
+        { id: 'creatine', name: 'Creatina Monohidratada', price: '$95.000 COP', note: 'Fuerza y rendimiento' },
+        { id: 'magnesium', name: 'Magnesio + Electrolitos', price: '$70.000 COP', note: 'Hidratación y descanso' }
       ];
 
       const SERVICES = [
@@ -877,6 +938,7 @@
         const tomorrowIso = DAYS[1].iso;
         return {
           mode: 'client',
+          trainerPin: '2026',
           clientTab: 'booking',
           selectedVirtualServiceId: 'virtual_1a1',
           virtualDateIso: todayIso,
@@ -887,15 +949,31 @@
           trainerFilterService: 'all',
           showMyBookings: false,
           blockedSlots: {},
+          packages: [
+            {
+              id: 'pkg_demo_1',
+              clientName: 'Laura Gómez',
+              phone: '+573114567890',
+              total: 8,
+              remaining: 2
+            },
+            {
+              id: 'pkg_demo_2',
+              clientName: 'Carlos Méndez',
+              phone: '+573001234567',
+              total: 12,
+              remaining: 7
+            }
+          ],
           routines: [],
           draftExercises: [{ name: '', setsReps: '', notes: '' }],
           paymentReminders: [
             {
               id: 'p_demo_1',
               clientName: 'Carlos Méndez',
-              phone: '+34612345678',
+              phone: '+573001234567',
               concept: 'Renovación Bono 8 Sesiones',
-              amount: '$120',
+              amount: '$320.000 COP',
               dueDate: 'Vence mañana',
               status: 'pending',
               reminded: false,
@@ -904,9 +982,9 @@
             {
               id: 'p_demo_2',
               clientName: 'Laura Gómez',
-              phone: '+34645987321',
+              phone: '+573114567890',
               concept: 'Mensualidad Funcional',
-              amount: '$65',
+              amount: '$240.000 COP',
               dueDate: 'Pendiente hace 2 días',
               status: 'pending',
               reminded: true,
@@ -918,7 +996,7 @@
               id: 's_demo_1',
               clientName: 'Carlos Méndez',
               supplementName: 'Creatina Monohidratada',
-              price: '$28',
+              price: '$95.000 COP',
               intent: 'Quiero comprar',
               status: 'pending',
               isMine: false
@@ -927,7 +1005,7 @@
               id: 's_demo_2',
               clientName: 'Laura Gómez',
               supplementName: 'Magnesio + Electrolitos',
-              price: '$22',
+              price: '$70.000 COP',
               intent: 'Lo requiero',
               status: 'pending',
               isMine: false
@@ -940,7 +1018,7 @@
               dateIso: todayIso,
               time: '08:00',
               clientName: 'Carlos Méndez',
-              phone: '+34 612 345 678',
+              phone: '+57 300 123 4567',
               modality: 'Presencial',
               paymentStatus: 'pending',
               notes: 'Trabajo de hipertrofia tren superior',
@@ -953,7 +1031,7 @@
               dateIso: todayIso,
               time: '17:00',
               clientName: 'Laura Gómez',
-              phone: '+34 645 987 321',
+              phone: '+57 311 456 7890',
               modality: 'Presencial',
               paymentStatus: 'package',
               notes: '',
@@ -966,7 +1044,7 @@
               dateIso: todayIso,
               time: '17:00',
               clientName: 'Diego Ruiz',
-              phone: '+34 699 111 222',
+              phone: '+57 320 987 6543',
               modality: 'Presencial',
               paymentStatus: 'paid',
               notes: '',
@@ -989,6 +1067,8 @@
           if (!parsed.selectedVirtualServiceId) parsed.selectedVirtualServiceId = 'virtual_1a1';
           if (!DAYS.some(d => d.iso === parsed.virtualDateIso)) parsed.virtualDateIso = DAYS[0].iso;
           if (!parsed.weekendCompleted || typeof parsed.weekendCompleted !== 'object') parsed.weekendCompleted = {};
+          if (!parsed.trainerPin) parsed.trainerPin = '2026';
+          if (!Array.isArray(parsed.packages)) parsed.packages = getDefaultState().packages;
           if (!Array.isArray(parsed.routines)) parsed.routines = [];
           if (!Array.isArray(parsed.draftExercises) || parsed.draftExercises.length === 0) {
             parsed.draftExercises = [{ name: '', setsReps: '', notes: '' }];
@@ -1015,6 +1095,8 @@
 
       let state = loadState();
       let pendingSlot = null;
+      let trainerUnlocked = false;
+      let pinModalMode = 'unlock'; // 'unlock' | 'change'
 
       // DOM References
       const viewClient = document.getElementById('view-client');
@@ -1041,6 +1123,24 @@
       const trainerFilterService = document.getElementById('trainer-filter-service');
       const trainerBookingsList = document.getElementById('trainer-bookings-list');
       const btnResetDemo = document.getElementById('btn-reset-demo');
+      const btnChangePin = document.getElementById('btn-change-pin');
+      const btnLockTrainer = document.getElementById('btn-lock-trainer');
+      const pinModal = document.getElementById('pin-modal');
+      const pinModalTitle = document.getElementById('pin-modal-title');
+      const pinModalSubtitle = document.getElementById('pin-modal-subtitle');
+      const pinForm = document.getElementById('pin-form');
+      const inputPin = document.getElementById('input-pin');
+      const pinError = document.getElementById('pin-error');
+      const pinDefaultHint = document.getElementById('pin-default-hint');
+      const btnClosePinModal = document.getElementById('btn-close-pin-modal');
+      const btnCancelPinModal = document.getElementById('btn-cancel-pin-modal');
+      const btnSubmitPin = document.getElementById('btn-submit-pin');
+
+      const trainerPackageForm = document.getElementById('trainer-package-form');
+      const pkgClientName = document.getElementById('pkg-client-name');
+      const pkgClientPhone = document.getElementById('pkg-client-phone');
+      const pkgTotalSessions = document.getElementById('pkg-total-sessions');
+      const trainerPackagesList = document.getElementById('trainer-packages-list');
 
       const bookingModal = document.getElementById('booking-modal');
       const modalServiceTitle = document.getElementById('modal-service-title');
@@ -1158,6 +1258,9 @@
       }
 
       function renderMode() {
+        if (state.mode === 'trainer' && !trainerUnlocked) {
+          state.mode = 'client';
+        }
         if (state.mode === 'client') {
           viewClient.classList.remove('hidden');
           viewTrainer.classList.add('hidden');
@@ -1384,12 +1487,20 @@
                     ${payTag}
                   </div>
                   <p class="text-xs text-slate-600">
-                    <strong>${escapeHtml(day.fullLabel)}</strong> a las <strong>${escapeHtml(b.time)}</strong> · Tel: ${escapeHtml(b.phone)}
+                    <strong>${escapeHtml(day.fullLabel)}</strong> a las <strong>${formatHourLabel(b.time)}</strong> · Tel: ${escapeHtml(b.phone)}
                   </p>
                   ${b.notes ? `<p class="text-xs text-slate-500 italic">"${escapeHtml(b.notes)}"</p>` : ''}
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <a href="${buildWhatsAppUrl(b.phone, `Hola ${b.clientName}, te recuerdo tu clase de ${service.name} el ${day.fullLabel} a las ${b.time} (${b.modality}). ¡Nos vemos!`)}"
+                  <button type="button" data-mark-attendance="${b.id}" data-attendance="attended"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${b.attendance === 'attended' ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
+                    ✓ Asistió
+                  </button>
+                  <button type="button" data-mark-attendance="${b.id}" data-attendance="no_show"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${b.attendance === 'no_show' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'}">
+                    ✕ No asistió
+                  </button>
+                  <a href="${buildWhatsAppUrl(b.phone, `Hola ${b.clientName}, te recuerdo tu clase de ${service.name} el ${day.fullLabel} a las ${formatHourLabel(b.time)} (${b.modality}). ¡Nos vemos!`)}"
                     target="_blank" rel="noopener noreferrer"
                     class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 transition-colors">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -1685,6 +1796,82 @@
         `).join('');
       }
 
+      function renderTrainerPackages() {
+        if (!state.packages || state.packages.length === 0) {
+          trainerPackagesList.innerHTML = '<p class="text-sm text-slate-500 py-2">No hay paquetes activos registrados.</p>';
+          return;
+        }
+        trainerPackagesList.innerHTML = state.packages.map(pkg => {
+          const low = pkg.remaining <= 2;
+          const badgeClass = pkg.remaining === 0
+            ? 'bg-rose-100 text-rose-700'
+            : low
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-emerald-100 text-emerald-800';
+          const renewMsg = `Hola ${pkg.clientName}, te cuento que te quedan ${pkg.remaining} de ${pkg.total} clases en tu paquete. ¿Te gustaría renovar por Nequi, Daviplata o Bancolombia?`;
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(pkg.clientName)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
+                    ${pkg.remaining} de ${pkg.total} restantes
+                  </span>
+                </div>
+                ${pkg.phone ? `<p class="text-xs text-slate-500">WhatsApp: ${escapeHtml(pkg.phone)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" data-pkg-use="${pkg.id}" ${pkg.remaining <= 0 ? 'disabled' : ''}
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 opacity-${pkg.remaining <= 0 ? '60' : '100'}">
+                  -1 clase
+                </button>
+                <button type="button" data-pkg-refill="${pkg.id}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200">
+                  Renovar
+                </button>
+                ${low ? `
+                  <a href="${buildWhatsAppUrl(pkg.phone, renewMsg)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    Avisar renovación
+                  </a>
+                ` : ''}
+                <button type="button" data-pkg-delete="${pkg.id}" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openPinModal(mode) {
+        pinModalMode = mode;
+        pinError.classList.add('hidden');
+        inputPin.value = '';
+        if (mode === 'change') {
+          pinModalTitle.textContent = 'Cambiar PIN del Entrenador';
+          pinModalSubtitle.textContent = 'Elige un nuevo PIN numérico (mínimo 4 dígitos).';
+          btnSubmitPin.textContent = 'Guardar PIN';
+          pinDefaultHint.classList.add('hidden');
+        } else {
+          pinModalTitle.textContent = 'PIN del Entrenador';
+          pinModalSubtitle.textContent = 'Ingresa tu PIN para administrar agenda, pagos y rutinas.';
+          btnSubmitPin.textContent = 'Entrar';
+          pinDefaultHint.classList.remove('hidden');
+        }
+        pinModal.classList.remove('hidden');
+        pinModal.classList.add('flex');
+        inputPin.focus();
+      }
+
+      function closePinModal() {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+        pinError.classList.add('hidden');
+        inputPin.value = '';
+      }
+
       function renderAll() {
         renderMode();
         renderClientTabs();
@@ -1696,6 +1883,7 @@
         renderVirtualTab();
         renderWeekendTab();
         renderTrainerView();
+        renderTrainerPackages();
         renderTrainerPaymentsAndSupplements();
         renderRoutines();
         if (window.lucide) {
@@ -1733,9 +1921,75 @@
       });
 
       btnModeTrainer.addEventListener('click', () => {
-        state.mode = 'trainer';
+        if (trainerUnlocked) {
+          state.mode = 'trainer';
+          saveState();
+          renderAll();
+        } else {
+          openPinModal('unlock');
+        }
+      });
+
+      btnChangePin.addEventListener('click', () => openPinModal('change'));
+
+      btnLockTrainer.addEventListener('click', () => {
+        trainerUnlocked = false;
+        state.mode = 'client';
         saveState();
         renderAll();
+        showToast('Panel del entrenador bloqueado.', 'info');
+      });
+
+      btnClosePinModal.addEventListener('click', closePinModal);
+      btnCancelPinModal.addEventListener('click', closePinModal);
+      pinModal.addEventListener('click', e => {
+        if (e.target === pinModal) closePinModal();
+      });
+
+      pinForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const entered = inputPin.value.trim();
+        if (pinModalMode === 'change') {
+          if (entered.length < 4) {
+            pinError.textContent = 'El PIN debe tener al menos 4 dígitos.';
+            pinError.classList.remove('hidden');
+            return;
+          }
+          state.trainerPin = entered;
+          saveState();
+          closePinModal();
+          showToast('PIN actualizado correctamente.');
+          return;
+        }
+        if (entered === String(state.trainerPin || '2026')) {
+          trainerUnlocked = true;
+          state.mode = 'trainer';
+          saveState();
+          closePinModal();
+          renderAll();
+          showToast('Bienvenido, Emmanuel.');
+        } else {
+          pinError.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+          pinError.classList.remove('hidden');
+        }
+      });
+
+      trainerPackageForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = pkgClientName.value.trim();
+        if (!name) return;
+        const total = Number(pkgTotalSessions.value) || 8;
+        state.packages.unshift({
+          id: 'pkg_' + Date.now(),
+          clientName: name,
+          phone: pkgClientPhone.value.trim(),
+          total,
+          remaining: total
+        });
+        trainerPackageForm.reset();
+        saveState();
+        renderAll();
+        showToast(`Paquete de ${total} clases creado para ${name}.`);
       });
 
       btnToggleMyBookings.addEventListener('click', () => {
@@ -1968,6 +2222,58 @@
       });
 
       document.addEventListener('click', e => {
+        const attBtn = e.target.closest('[data-mark-attendance]');
+        if (attBtn) {
+          const b = state.bookings.find(x => x.id === attBtn.dataset.markAttendance);
+          if (b) {
+            const nextAtt = attBtn.dataset.attendance;
+            b.attendance = nextAtt;
+            saveState();
+            renderAll();
+            if (nextAtt === 'no_show') {
+              routineClientName.value = b.clientName;
+              routineClientPhone.value = b.phone || '';
+              if (!routineTitle.value.trim()) {
+                routineTitle.value = `Rutina de respaldo (${getService(b.serviceId).name})`;
+              }
+              routineBuilderForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              showToast(`Marcado como no asistió. Datos de ${b.clientName} listos para rutina.`, 'info');
+            } else {
+              showToast(`${b.clientName} marcado como asistió.`);
+            }
+          }
+          return;
+        }
+        const pkgUse = e.target.closest('[data-pkg-use]');
+        if (pkgUse) {
+          const pkg = state.packages.find(x => x.id === pkgUse.dataset.pkgUse);
+          if (pkg && pkg.remaining > 0) {
+            pkg.remaining -= 1;
+            saveState();
+            renderAll();
+            showToast(`Descontada 1 clase a ${pkg.clientName} (${pkg.remaining} restantes).`);
+          }
+          return;
+        }
+        const pkgRefill = e.target.closest('[data-pkg-refill]');
+        if (pkgRefill) {
+          const pkg = state.packages.find(x => x.id === pkgRefill.dataset.pkgRefill);
+          if (pkg) {
+            pkg.remaining = pkg.total;
+            saveState();
+            renderAll();
+            showToast(`Paquete renovado para ${pkg.clientName} (${pkg.total} clases).`);
+          }
+          return;
+        }
+        const pkgDel = e.target.closest('[data-pkg-delete]');
+        if (pkgDel) {
+          state.packages = state.packages.filter(x => x.id !== pkgDel.dataset.pkgDelete);
+          saveState();
+          renderAll();
+          showToast('Paquete eliminado.', 'info');
+          return;
+        }
         const cancelBtn = e.target.closest('[data-cancel-booking]');
         if (cancelBtn) {
           const id = cancelBtn.dataset.cancelBooking;
