@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awo Calendario — Reserva tu Entrenamiento</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Awo Calendario" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold shadow-sm shrink-0">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Awo Calendario</h1>
+          <p class="text-xs text-slate-400">Emmanuel Rodríguez · Entrenamiento Personal y Funcional</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="btn-mode-client" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
+          Vista Cliente
+        </button>
+        <button id="btn-mode-trainer" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          Vista Entrenador
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- CLIENT VIEW -->
+    <section id="view-client" class="space-y-6">
+
+      <!-- Client Section Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button id="tab-btn-booking" type="button" data-client-tab="booking"
+          class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>Agenda y Reservas</span>
+        </button>
+        <button id="tab-btn-virtual" type="button" data-client-tab="virtual"
+          class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">
+          <i data-lucide="video" class="w-4 h-4 text-emerald-600"></i>
+          <span>Entrenamiento Virtual</span>
+        </button>
+        <button id="tab-btn-weekend" type="button" data-client-tab="weekend"
+          class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">
+          <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+          <span>Rutinas Fines de Semana</span>
+        </button>
+      </div>
+
+      <div id="client-tab-booking" class="space-y-6">
+      <!-- Sub-navigation for Client -->
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Reserva tu sesión</h2>
+          <p class="text-sm text-slate-500">Elige el tipo de entrenamiento, el día y la hora disponible.</p>
+        </div>
+        <button id="btn-toggle-my-bookings" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-sm">
+          <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-600"></i>
+          <span>Mis reservas</span>
+          <span id="client-bookings-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0</span>
+        </button>
+      </div>
+
+      <!-- Client Payment Reminder Banner -->
+      <div id="client-payment-reminder-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3 flex-wrap">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-amber-950">Recordatorio de pago pendiente</h3>
+            <p id="client-payment-reminder-text" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="btn-client-notify-payment" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-colors shadow-sm">
+          Ya realicé el pago
+        </button>
+      </div>
+
+      <!-- My Bookings Drawer/Panel (Collapsible) -->
+      <div id="my-bookings-panel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
+            Tus próximas sesiones agendadas
+          </h3>
+          <button id="btn-close-my-bookings" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="my-bookings-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Step 1: Service Selection -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">1</span>
+          Tipo de sesión
+        </div>
+        <div id="service-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Step 2: Date Selection -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">2</span>
+            Elige el día
+          </div>
+          <span id="selected-month-label" class="text-xs font-semibold text-slate-500 capitalize"></span>
+        </div>
+        <div id="date-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Step 3: Time Slots -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span class="w-5 h-5 rounded-full bg-slate-900 text-white inline-flex items-center justify-center text-[11px]">3</span>
+            Horarios disponibles
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Disponible</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Ocupado / Bloqueado</span>
+          </div>
+        </div>
+        <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Step 4: Supplements Request / Purchase -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="pill" class="w-4 h-4 text-emerald-600"></i>
+              Suplementos recomendados y pedidos
+            </h3>
+            <p class="text-xs text-slate-500">Marca los suplementos que necesitas o quieres comprar para tu próxima sesión.</p>
+          </div>
+          <span id="client-supplements-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 en lista</span>
+        </div>
+
+        <div id="supplements-catalog" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+        <form id="custom-supplement-form" class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input id="input-custom-supp-client" type="text" placeholder="Tu nombre (ej. Sofía)" required class="sm:w-44 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="input-custom-supp-name" type="text" placeholder="Otro suplemento que requieras (ej. Omega 3)..." required class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="input-custom-supp-intent" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Quiero comprar">Quiero comprar</option>
+            <option value="Lo requiero">Lo requiero</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0">
+            Agregar
+          </button>
+        </form>
+
+        <div id="client-supplements-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Client Backup Routines (shown when trainer assigns one) -->
+      <div id="client-routines-panel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div>
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-600"></i>
+            Rutinas de respaldo asignadas
+          </h3>
+          <p class="text-xs text-slate-500">Entrenamientos preparados por tu coach por si no pudiste asistir presencialmente.</p>
+        </div>
+        <div id="client-routines-list" class="space-y-2.5"></div>
+      </div>
+      </div><!-- end #client-tab-booking -->
+
+      <!-- TAB: ENTRENAMIENTO VIRTUAL -->
+      <div id="client-tab-virtual" class="hidden space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              100% En Vivo por Videollamada
+            </span>
+            <h2 class="text-xl font-bold">Entrenamiento Virtual con Emmanuel Rodríguez</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-xl">Entrena desde casa o de viaje con corrección técnica en tiempo real. Recibirás el enlace de la sesión por WhatsApp 15 minutos antes.</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-xs space-y-1 shrink-0">
+            <p class="font-bold text-emerald-400">Requisitos mínimos:</p>
+            <p class="text-slate-300">• Espacio de 2×2 metros</p>
+            <p class="text-slate-300">• Colchoneta o toalla</p>
+            <p class="text-slate-300">• Conexión estable</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Elige tu modalidad virtual</h3>
+          <div id="virtual-services-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Horarios virtuales disponibles</h3>
+            <select id="virtual-date-select" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div id="virtual-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB: RUTINAS FINES DE SEMANA -->
+      <div id="client-tab-weekend" class="hidden space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rutinas Fines de Semana</h2>
+            <p class="text-sm text-slate-500">Planes activos para sábado y domingo preparados por Emmanuel Rodríguez.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+            Progreso: <span id="weekend-progress-text" class="text-emerald-600 font-extrabold">0%</span>
+          </div>
+        </div>
+
+        <div id="weekend-routines-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+    </section>
+
+    <!-- TRAINER VIEW -->
+    <section id="view-trainer" class="hidden space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Panel del Entrenador</h2>
+          <p class="text-sm text-slate-500">Gestiona tus reservas confirmadas y bloquea horarios en los que no estés disponible.</p>
+        </div>
+        <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Restablecer datos demo
+        </button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Reservas activas</p>
+          <p id="kpi-total-bookings" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Sesiones hoy</p>
+          <p id="kpi-today-bookings" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Pagos pendientes</p>
+          <p id="kpi-pending-payments" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Pedidos suplem.</p>
+          <p id="kpi-pending-supplements" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+      </div>
+      <span id="kpi-blocked-slots" class="hidden">0</span>
+
+      <!-- Trainer Availability Manager -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900">Bloquear o habilitar horarios</h3>
+            <p class="text-xs text-slate-500">Haz clic en cualquier hora para cerrarla o abrirla a tus clientes.</p>
+          </div>
+          <select id="trainer-date-select" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div id="trainer-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Trainer Bookings List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-slate-900">Agenda de clientes</h3>
+          <select id="trainer-filter-service" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Todos los servicios</option>
+          </select>
+        </div>
+        <div id="trainer-bookings-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Trainer Payment Reminders -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4 text-rose-600"></i>
+              Recordatorios de pagos
+            </h3>
+            <p class="text-xs text-slate-500">Registra cobros pendientes de mensualidades o bonos y envía recordatorios rápidos.</p>
+          </div>
+        </div>
+
+        <form id="trainer-payment-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <input id="pay-client-name" type="text" required placeholder="Cliente (ej. Carlos Méndez)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pay-client-phone" type="tel" placeholder="WhatsApp (ej. +34612345678)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pay-concept" type="text" required placeholder="Concepto (ej. Bono 8 sesiones)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="pay-amount" type="text" required placeholder="Monto (ej. $120)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-bold transition-colors">
+            Crear recordatorio
+          </button>
+        </form>
+
+        <div id="trainer-payments-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Trainer Supplements Requests -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="package-check" class="w-4 h-4 text-emerald-600"></i>
+            Suplementos solicitados por clientes
+          </h3>
+          <p class="text-xs text-slate-500">Productos que tus alumnos requieren o desean comprar.</p>
+        </div>
+        <div id="trainer-supplements-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Blank Routine Builder Module (No-show backup) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-4 h-4 text-emerald-600"></i>
+              Módulo de rutina (en caso de inasistencia)
+            </h3>
+            <p class="text-xs text-slate-500">Arma una rutina en blanco para enviársela por WhatsApp o dejarla asignada si el cliente no asiste.</p>
+          </div>
+          <button id="btn-clear-routine" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+            Limpiar plantilla
+          </button>
+        </div>
+
+        <form id="routine-builder-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="routine-client-name" type="text" required placeholder="Nombre del cliente" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="routine-client-phone" type="tel" placeholder="WhatsApp del cliente (opcional)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="routine-title" type="text" required placeholder="Título de la rutina (ej. Tren superior en casa)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Ejercicios de la rutina</span>
+              <button id="btn-add-exercise-row" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Agregar ejercicio
+              </button>
+            </div>
+            <div id="routine-exercise-rows" class="space-y-2"></div>
+          </div>
+
+          <textarea id="routine-notes" rows="2" placeholder="Indicaciones generales, calentamiento o tiempo de descanso..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+
+          <div class="flex items-center justify-end gap-2 flex-wrap pt-1">
+            <button id="btn-send-routine-wa" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              Enviar por WhatsApp
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors">
+              Guardar rutina
+            </button>
+          </div>
+        </form>
+
+        <div id="trainer-saved-routines" class="space-y-2 pt-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Booking Confirmation Modal -->
+  <div id="booking-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 mb-1">Confirmar reserva</span>
+          <h3 id="modal-service-title" class="text-lg font-bold text-slate-900"></h3>
+          <p id="modal-datetime-label" class="text-sm text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="booking-form" class="space-y-3.5">
+        <div>
+          <label for="input-name" class="block text-xs font-semibold text-slate-700 mb-1">Tu nombre completo *</label>
+          <input id="input-name" type="text" required placeholder="Ej. Sofía Martínez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Teléfono *</label>
+            <input id="input-phone" type="tel" required placeholder="+34 600 123 456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-modality" class="block text-xs font-semibold text-slate-700 mb-1">Modalidad</label>
+            <select id="input-modality" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Presencial">Presencial (Gimnasio)</option>
+              <option value="Online">Online (Videollamada)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-payment-status" class="block text-xs font-semibold text-slate-700 mb-1">Estado de pago de la sesión</label>
+          <select id="input-payment-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="pending">Pagar al llegar / Recordarme pago</option>
+            <option value="package">Incluido en mi bono mensual</option>
+            <option value="paid">Ya pagado (Transferencia / Bizum)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="input-notes" class="block text-xs font-semibold text-slate-700 mb-1">Objetivo o nota para el entrenador (opcional)</label>
+          <textarea id="input-notes" rows="2" placeholder="Ej. Enfoque en fuerza de tren inferior o molestia leve en hombro..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+          <span>Política de cancelación: puedes reprogramar o cancelar sin costo hasta 12 horas antes de la sesión.</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm transition-colors">
+            Confirmar horario
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'awo_calendario_state_v4';
+
+      const VIRTUAL_SERVICES = [
+        {
+          id: 'virtual_1a1',
+          name: 'Virtual 1 a 1 en Vivo',
+          duration: '45 min',
+          tag: 'Personalizado',
+          description: 'Entrenamiento guiado por cámara con corrección de postura y técnica.'
+        },
+        {
+          id: 'virtual_eval',
+          name: 'Evaluación y Plan Online',
+          duration: '30 min',
+          tag: 'Diagnóstico',
+          description: 'Revisión de objetivos, test de movilidad y armado de rutina.'
+        },
+        {
+          id: 'virtual_hiit',
+          name: 'Cardio & Core Express',
+          duration: '40 min',
+          tag: 'Sin equipamiento',
+          description: 'Sesión metabólica de alta energía para activar todo el cuerpo.'
+        }
+      ];
+
+      const DEFAULT_WEEKEND_ROUTINES = [
+        {
+          id: 'wk_sat',
+          dayLabel: 'Sábado · Fuerza y Metabólico',
+          title: 'Circuito Full Body en Casa (30 min)',
+          note: 'Realiza 4 vueltas al circuito. Descansa 60 segundos al terminar cada vuelta.',
+          exercises: [
+            { id: 'sat_1', name: 'Sentadillas con peso corporal', detail: '4 x 15 reps · Ritmo controlado' },
+            { id: 'sat_2', name: 'Flexiones de pecho (o inclinadas)', detail: '4 x 10-12 reps · Core firme' },
+            { id: 'sat_3', name: 'Zancadas alternas atrás', detail: '4 x 12 por pierna' },
+            { id: 'sat_4', name: 'Plancha abdominal con toque de hombros', detail: '4 x 30 seg' }
+          ]
+        },
+        {
+          id: 'wk_sun',
+          dayLabel: 'Domingo · Recuperación Activa',
+          title: 'Movilidad, Core y Caminata (25 min)',
+          note: 'Enfócate en la respiración profunda y en liberar tensión muscular para el lunes.',
+          exercises: [
+            { id: 'sun_1', name: 'Gato-camello y movilidad torácica', detail: '3 x 10 reps · Suave' },
+            { id: 'sun_2', name: 'Puente de glúteos con pausa arriba', detail: '3 x 15 reps · 2 seg arriba' },
+            { id: 'sun_3', name: 'Estiramiento de flexores de cadera', detail: '2 x 40 seg por lado' },
+            { id: 'sun_4', name: 'Caminata ligera al aire libre', detail: '20 - 30 min ritmo conversacional' }
+          ]
+        }
+      ];
+
+      const SUPPLEMENTS_CATALOG = [
+        { id: 'whey', name: 'Proteína Whey Isolate', price: '$45', note: 'Recuperación muscular' },
+        { id: 'creatine', name: 'Creatina Monohidratada', price: '$28', note: 'Fuerza y rendimiento' },
+        { id: 'magnesium', name: 'Magnesio + Electrolitos', price: '$22', note: 'Hidratación y descanso' }
+      ];
+
+      const SERVICES = [
+        {
+          id: 'personal',
+          name: 'Entrenamiento 1 a 1',
+          duration: '60 min',
+          capacity: 1,
+          tag: 'Personalizado',
+          description: 'Sesión individual adaptada a tu nivel y objetivos.',
+          icon: 'user-check'
+        },
+        {
+          id: 'eval',
+          name: 'Evaluación Inicial',
+          duration: '45 min',
+          capacity: 1,
+          tag: 'Diagnóstico',
+          description: 'Medición de movilidad, fuerza y diseño de tu plan.',
+          icon: 'clipboard-list'
+        },
+        {
+          id: 'group',
+          name: 'Clase Grupal Funcional',
+          duration: '60 min',
+          capacity: 6,
+          tag: 'Máx. 6 personas',
+          description: 'Entrenamiento dinámico de fuerza y acondicionamiento.',
+          icon: 'users'
+        }
+      ];
+
+      const TIME_SLOTS = ['07:00', '08:30', '10:00', '12:00', '16:00', '17:30', '19:00', '20:30'];
+
+      function buildUpcomingDays(count) {
+        const days = [];
+        const base = new Date();
+        base.setHours(0, 0, 0, 0);
+        for (let i = 0; i < count; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          const iso = d.toISOString().slice(0, 10);
+          const weekday = d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+          const dayNum = d.getDate();
+          const monthShort = d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+          const fullLabel = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+          days.push({
+            iso,
+            weekday: i === 0 ? 'Hoy' : weekday,
+            dayNum,
+            monthShort,
+            fullLabel: fullLabel.charAt(0).toUpperCase() + fullLabel.slice(1)
+          });
+        }
+        return days;
+      }
+
+      const DAYS = buildUpcomingDays(7);
+
+      function getDefaultState() {
+        const todayIso = DAYS[0].iso;
+        const tomorrowIso = DAYS[1].iso;
+        return {
+          mode: 'client',
+          clientTab: 'booking',
+          selectedVirtualServiceId: 'virtual_1a1',
+          virtualDateIso: todayIso,
+          weekendCompleted: {},
+          selectedServiceId: 'personal',
+          selectedDateIso: todayIso,
+          trainerDateIso: todayIso,
+          trainerFilterService: 'all',
+          showMyBookings: false,
+          blockedSlots: {
+            [`${todayIso}|12:00`]: true,
+            [`${tomorrowIso}|20:30`]: true
+          },
+          routines: [],
+          draftExercises: [{ name: '', setsReps: '', notes: '' }],
+          paymentReminders: [
+            {
+              id: 'p_demo_1',
+              clientName: 'Carlos Méndez',
+              phone: '+34612345678',
+              concept: 'Renovación Bono 8 Sesiones',
+              amount: '$120',
+              dueDate: 'Vence mañana',
+              status: 'pending',
+              reminded: false,
+              isMine: true
+            },
+            {
+              id: 'p_demo_2',
+              clientName: 'Laura Gómez',
+              phone: '+34645987321',
+              concept: 'Mensualidad Funcional',
+              amount: '$65',
+              dueDate: 'Pendiente hace 2 días',
+              status: 'pending',
+              reminded: true,
+              isMine: false
+            }
+          ],
+          supplementRequests: [
+            {
+              id: 's_demo_1',
+              clientName: 'Carlos Méndez',
+              supplementName: 'Creatina Monohidratada',
+              price: '$28',
+              intent: 'Quiero comprar',
+              status: 'pending',
+              isMine: false
+            },
+            {
+              id: 's_demo_2',
+              clientName: 'Laura Gómez',
+              supplementName: 'Magnesio + Electrolitos',
+              price: '$22',
+              intent: 'Lo requiero',
+              status: 'pending',
+              isMine: false
+            }
+          ],
+          bookings: [
+            {
+              id: 'b_demo_1',
+              serviceId: 'personal',
+              dateIso: todayIso,
+              time: '08:30',
+              clientName: 'Carlos Méndez',
+              phone: '+34 612 345 678',
+              modality: 'Presencial',
+              paymentStatus: 'pending',
+              notes: 'Trabajo de hipertrofia tren superior',
+              createdAt: Date.now() - 3600000,
+              isMine: false
+            },
+            {
+              id: 'b_demo_2',
+              serviceId: 'group',
+              dateIso: todayIso,
+              time: '19:00',
+              clientName: 'Laura Gómez',
+              phone: '+34 645 987 321',
+              modality: 'Presencial',
+              paymentStatus: 'package',
+              notes: '',
+              createdAt: Date.now() - 1800000,
+              isMine: false
+            },
+            {
+              id: 'b_demo_3',
+              serviceId: 'group',
+              dateIso: todayIso,
+              time: '19:00',
+              clientName: 'Diego Ruiz',
+              phone: '+34 699 111 222',
+              modality: 'Presencial',
+              paymentStatus: 'paid',
+              notes: '',
+              createdAt: Date.now() - 1200000,
+              isMine: false
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.bookings)) return getDefaultState();
+          if (!Array.isArray(parsed.paymentReminders)) parsed.paymentReminders = getDefaultState().paymentReminders;
+          if (!Array.isArray(parsed.supplementRequests)) parsed.supplementRequests = getDefaultState().supplementRequests;
+          if (!parsed.clientTab) parsed.clientTab = 'booking';
+          if (!parsed.selectedVirtualServiceId) parsed.selectedVirtualServiceId = 'virtual_1a1';
+          if (!DAYS.some(d => d.iso === parsed.virtualDateIso)) parsed.virtualDateIso = DAYS[0].iso;
+          if (!parsed.weekendCompleted || typeof parsed.weekendCompleted !== 'object') parsed.weekendCompleted = {};
+          if (!Array.isArray(parsed.routines)) parsed.routines = [];
+          if (!Array.isArray(parsed.draftExercises) || parsed.draftExercises.length === 0) {
+            parsed.draftExercises = [{ name: '', setsReps: '', notes: '' }];
+          }
+          if (!DAYS.some(d => d.iso === parsed.selectedDateIso)) {
+            parsed.selectedDateIso = DAYS[0].iso;
+          }
+          if (!DAYS.some(d => d.iso === parsed.trainerDateIso)) {
+            parsed.trainerDateIso = DAYS[0].iso;
+          }
+          return parsed;
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      let state = loadState();
+      let pendingSlot = null;
+
+      // DOM References
+      const viewClient = document.getElementById('view-client');
+      const viewTrainer = document.getElementById('view-trainer');
+      const btnModeClient = document.getElementById('btn-mode-client');
+      const btnModeTrainer = document.getElementById('btn-mode-trainer');
+
+      const serviceCardsEl = document.getElementById('service-cards');
+      const dateStripEl = document.getElementById('date-strip');
+      const selectedMonthLabelEl = document.getElementById('selected-month-label');
+      const timeSlotsGridEl = document.getElementById('time-slots-grid');
+
+      const btnToggleMyBookings = document.getElementById('btn-toggle-my-bookings');
+      const btnCloseMyBookings = document.getElementById('btn-close-my-bookings');
+      const myBookingsPanel = document.getElementById('my-bookings-panel');
+      const myBookingsListEl = document.getElementById('my-bookings-list');
+      const clientBookingsBadge = document.getElementById('client-bookings-badge');
+
+      const kpiTotalBookings = document.getElementById('kpi-total-bookings');
+      const kpiTodayBookings = document.getElementById('kpi-today-bookings');
+      const kpiBlockedSlots = document.getElementById('kpi-blocked-slots');
+      const trainerDateSelect = document.getElementById('trainer-date-select');
+      const trainerSlotsGrid = document.getElementById('trainer-slots-grid');
+      const trainerFilterService = document.getElementById('trainer-filter-service');
+      const trainerBookingsList = document.getElementById('trainer-bookings-list');
+      const btnResetDemo = document.getElementById('btn-reset-demo');
+
+      const bookingModal = document.getElementById('booking-modal');
+      const modalServiceTitle = document.getElementById('modal-service-title');
+      const modalDatetimeLabel = document.getElementById('modal-datetime-label');
+      const bookingForm = document.getElementById('booking-form');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const btnCancelModal = document.getElementById('btn-cancel-modal');
+      const inputName = document.getElementById('input-name');
+      const inputPhone = document.getElementById('input-phone');
+      const inputModality = document.getElementById('input-modality');
+      const inputNotes = document.getElementById('input-notes');
+      const inputPaymentStatus = document.getElementById('input-payment-status');
+
+      const clientPaymentBanner = document.getElementById('client-payment-reminder-banner');
+      const clientPaymentText = document.getElementById('client-payment-reminder-text');
+      const btnClientNotifyPayment = document.getElementById('btn-client-notify-payment');
+
+      const supplementsCatalogEl = document.getElementById('supplements-catalog');
+      const clientSupplementsBadge = document.getElementById('client-supplements-badge');
+      const clientSupplementsListEl = document.getElementById('client-supplements-list');
+      const customSupplementForm = document.getElementById('custom-supplement-form');
+      const inputCustomSuppClient = document.getElementById('input-custom-supp-client');
+      const inputCustomSuppName = document.getElementById('input-custom-supp-name');
+      const inputCustomSuppIntent = document.getElementById('input-custom-supp-intent');
+
+      const kpiPendingPayments = document.getElementById('kpi-pending-payments');
+      const kpiPendingSupplements = document.getElementById('kpi-pending-supplements');
+      const trainerPaymentForm = document.getElementById('trainer-payment-form');
+      const payClientName = document.getElementById('pay-client-name');
+      const payClientPhone = document.getElementById('pay-client-phone');
+      const clientRoutinesPanel = document.getElementById('client-routines-panel');
+      const clientRoutinesList = document.getElementById('client-routines-list');
+      const routineBuilderForm = document.getElementById('routine-builder-form');
+      const routineClientName = document.getElementById('routine-client-name');
+      const routineClientPhone = document.getElementById('routine-client-phone');
+      const routineTitle = document.getElementById('routine-title');
+      const routineExerciseRows = document.getElementById('routine-exercise-rows');
+      const routineNotes = document.getElementById('routine-notes');
+      const btnAddExerciseRow = document.getElementById('btn-add-exercise-row');
+      const btnClearRoutine = document.getElementById('btn-clear-routine');
+      const btnSendRoutineWa = document.getElementById('btn-send-routine-wa');
+      const trainerSavedRoutines = document.getElementById('trainer-saved-routines');
+      const clientTabBooking = document.getElementById('client-tab-booking');
+      const clientTabVirtual = document.getElementById('client-tab-virtual');
+      const clientTabWeekend = document.getElementById('client-tab-weekend');
+      const virtualServicesGrid = document.getElementById('virtual-services-grid');
+      const virtualDateSelect = document.getElementById('virtual-date-select');
+      const virtualSlotsGrid = document.getElementById('virtual-slots-grid');
+      const weekendRoutinesContainer = document.getElementById('weekend-routines-container');
+      const weekendProgressText = document.getElementById('weekend-progress-text');
+      const payConcept = document.getElementById('pay-concept');
+      const payAmount = document.getElementById('pay-amount');
+      const trainerPaymentsList = document.getElementById('trainer-payments-list');
+      const trainerSupplementsList = document.getElementById('trainer-supplements-list');
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const bg = type === 'success' ? 'bg-slate-900 text-white border-emerald-500' : 'bg-amber-50 text-amber-900 border-amber-300';
+        toast.className = `pointer-events-auto border-l-4 ${bg} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 250);
+        }, 3200);
+      }
+
+      function buildWhatsAppUrl(phone, message) {
+        const cleanPhone = String(phone || '').replace(/[^\d]/g, '');
+        const encoded = encodeURIComponent(message);
+        return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getService(id) {
+        return SERVICES.find(s => s.id === id) || VIRTUAL_SERVICES.find(s => s.id === id) || SERVICES[0];
+      }
+
+      function getDayInfo(iso) {
+        return DAYS.find(d => d.iso === iso) || DAYS[0];
+      }
+
+      function getSlotBookings(dateIso, time) {
+        return state.bookings.filter(b => b.dateIso === dateIso && b.time === time);
+      }
+
+      function getSlotAvailability(dateIso, time, serviceId) {
+        const key = `${dateIso}|${time}`;
+        if (state.blockedSlots[key]) {
+          return { available: false, reason: 'Bloqueado', remaining: 0, capacity: 0 };
+        }
+        const existing = getSlotBookings(dateIso, time);
+        const service = getService(serviceId);
+
+        if (existing.length === 0) {
+          return { available: true, reason: 'Disponible', remaining: service.capacity, capacity: service.capacity };
+        }
+
+        const existingServiceId = existing[0].serviceId;
+        if (existingServiceId !== serviceId) {
+          return { available: false, reason: 'Ocupado', remaining: 0, capacity: service.capacity };
+        }
+
+        const remaining = service.capacity - existing.length;
+        if (remaining <= 0) {
+          return { available: false, reason: 'Completo', remaining: 0, capacity: service.capacity };
+        }
+
+        return { available: true, reason: 'Disponible', remaining, capacity: service.capacity };
+      }
+
+      function renderMode() {
+        if (state.mode === 'client') {
+          viewClient.classList.remove('hidden');
+          viewTrainer.classList.add('hidden');
+          btnModeClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+          btnModeTrainer.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        } else {
+          viewClient.classList.add('hidden');
+          viewTrainer.classList.remove('hidden');
+          btnModeTrainer.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+          btnModeClient.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        }
+      }
+
+      function renderServices() {
+        serviceCardsEl.innerHTML = SERVICES.map(service => {
+          const active = service.id === state.selectedServiceId;
+          return `
+            <button type="button" data-service-id="${service.id}"
+              class="text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
+                active
+                  ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
+                  : 'bg-white border-slate-200 hover:border-slate-300'
+              }">
+              <div class="flex items-start justify-between gap-2 w-full">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 text-slate-600'}">
+                  <i data-lucide="${service.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${active ? 'bg-emerald-200/70 text-emerald-900' : 'bg-slate-100 text-slate-600'}">
+                  ${escapeHtml(service.duration)}
+                </span>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(service.name)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(service.description)}</p>
+              </div>
+              <div class="text-[11px] font-semibold ${active ? 'text-emerald-700' : 'text-slate-400'}">
+                ${escapeHtml(service.tag)}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderDateStrip() {
+        const activeDay = getDayInfo(state.selectedDateIso);
+        selectedMonthLabelEl.textContent = activeDay.fullLabel;
+
+        dateStripEl.innerHTML = DAYS.map(day => {
+          const active = day.iso === state.selectedDateIso;
+          return `
+            <button type="button" data-date-iso="${day.iso}"
+              class="shrink-0 w-20 py-3 px-2 rounded-2xl border text-center transition-all ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+              }">
+              <div class="text-[11px] font-semibold uppercase ${active ? 'text-emerald-400' : 'text-slate-400'}">${escapeHtml(day.weekday)}</div>
+              <div class="text-xl font-extrabold mt-0.5">${day.dayNum}</div>
+              <div class="text-[11px] ${active ? 'text-slate-300' : 'text-slate-500'} capitalize">${escapeHtml(day.monthShort)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderTimeSlots() {
+        timeSlotsGridEl.innerHTML = TIME_SLOTS.map(time => {
+          const avail = getSlotAvailability(state.selectedDateIso, time, state.selectedServiceId);
+          const myBooking = state.bookings.find(
+            b => b.dateIso === state.selectedDateIso && b.time === time && b.isMine
+          );
+
+          if (myBooking) {
+            return `
+              <div class="p-3.5 rounded-2xl border border-emerald-500 bg-emerald-50 flex flex-col justify-between gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-base font-extrabold text-emerald-950">${time}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950">Tu reserva</span>
+                </div>
+                <span class="text-xs text-emerald-800 font-medium truncate">${escapeHtml(getService(myBooking.serviceId).name)}</span>
+              </div>
+            `;
+          }
+
+          if (!avail.available) {
+            return `
+              <button type="button" disabled
+                class="p-3.5 rounded-2xl border border-slate-200 bg-slate-100/80 text-left opacity-65 cursor-not-allowed flex flex-col justify-between gap-1.5">
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-base font-bold text-slate-400 line-through">${time}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(avail.reason)}</span>
+                </div>
+                <span class="text-xs text-slate-400">No disponible</span>
+              </button>
+            `;
+          }
+
+          const spotsLabel = avail.capacity > 1
+            ? `${avail.remaining} de ${avail.capacity} cupos`
+            : '1 cupo libre';
+
+          return `
+            <button type="button" data-book-time="${time}"
+              class="group p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition-all shadow-sm flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">${time}</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <span class="text-xs font-medium text-slate-500">${spotsLabel}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderMyBookings() {
+        const mine = state.bookings.filter(b => b.isMine);
+        clientBookingsBadge.textContent = mine.length;
+
+        if (state.showMyBookings) {
+          myBookingsPanel.classList.remove('hidden');
+        } else {
+          myBookingsPanel.classList.add('hidden');
+        }
+
+        if (mine.length === 0) {
+          myBookingsListEl.innerHTML = `
+            <p class="text-sm text-slate-500 py-2">Aún no has agendado ninguna sesión. Selecciona un horario disponible abajo para probar.</p>
+          `;
+          return;
+        }
+
+        myBookingsListEl.innerHTML = mine
+          .slice()
+          .sort((a, b) => (a.dateIso + a.time).localeCompare(b.dateIso + b.time))
+          .map(b => {
+            const service = getService(b.serviceId);
+            const day = getDayInfo(b.dateIso);
+            const payBadge = b.paymentStatus === 'paid'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Pagado</span>'
+              : b.paymentStatus === 'package'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Bono mensual</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pago pendiente</span>';
+            return `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <p class="text-sm font-bold text-slate-900">${escapeHtml(service.name)} · ${escapeHtml(b.time)}</p>
+                    ${payBadge}
+                  </div>
+                  <p class="text-xs text-slate-500">${escapeHtml(day.fullLabel)} · ${escapeHtml(b.modality)}</p>
+                </div>
+                <button type="button" data-cancel-booking="${b.id}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors">
+                  Cancelar reserva
+                </button>
+              </div>
+            `;
+          }).join('');
+      }
+
+      function renderTrainerView() {
+        const todayIso = DAYS[0].iso;
+        kpiTotalBookings.textContent = state.bookings.length;
+        kpiTodayBookings.textContent = state.bookings.filter(b => b.dateIso === todayIso).length;
+        kpiBlockedSlots.textContent = Object.keys(state.blockedSlots).filter(k => state.blockedSlots[k]).length;
+        const pendingPaymentsCount =
+          state.paymentReminders.filter(p => p.status === 'pending').length +
+          state.bookings.filter(b => b.paymentStatus === 'pending').length;
+        kpiPendingPayments.textContent = pendingPaymentsCount;
+        kpiPendingSupplements.textContent = state.supplementRequests.filter(s => s.status === 'pending').length;
+
+        trainerDateSelect.innerHTML = DAYS.map(d => `
+          <option value="${d.iso}" ${d.iso === state.trainerDateIso ? 'selected' : ''}>${escapeHtml(d.fullLabel)}</option>
+        `).join('');
+
+        trainerFilterService.innerHTML = `
+          <option value="all" ${state.trainerFilterService === 'all' ? 'selected' : ''}>Todos los servicios</option>
+          ${SERVICES.map(s => `<option value="${s.id}" ${state.trainerFilterService === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+        `;
+
+        trainerSlotsGrid.innerHTML = TIME_SLOTS.map(time => {
+          const key = `${state.trainerDateIso}|${time}`;
+          const isBlocked = !!state.blockedSlots[key];
+          const count = getSlotBookings(state.trainerDateIso, time).length;
+
+          return `
+            <button type="button" data-toggle-block="${key}"
+              class="p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
+                isBlocked
+                  ? 'bg-amber-50 border-amber-300 text-amber-900'
+                  : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800'
+              }">
+              <div>
+                <div class="text-sm font-bold">${time}</div>
+                <div class="text-[11px] ${isBlocked ? 'text-amber-700' : 'text-slate-500'}">
+                  ${isBlocked ? 'Bloqueado' : count > 0 ? `${count} reserva(s)` : 'Abierto'}
+                </div>
+              </div>
+              <i data-lucide="${isBlocked ? 'lock' : 'unlock'}" class="w-4 h-4 ${isBlocked ? 'text-amber-600' : 'text-emerald-600'}"></i>
+            </button>
+          `;
+        }).join('');
+
+        const filtered = state.bookings
+          .filter(b => state.trainerFilterService === 'all' || b.serviceId === state.trainerFilterService)
+          .slice()
+          .sort((a, b) => (a.dateIso + a.time).localeCompare(b.dateIso + b.time));
+
+        if (filtered.length === 0) {
+          trainerBookingsList.innerHTML = `<p class="text-sm text-slate-500 py-3">No hay reservas registradas con este filtro.</p>`;
+        } else {
+          trainerBookingsList.innerHTML = filtered.map(b => {
+            const service = getService(b.serviceId);
+            const day = getDayInfo(b.dateIso);
+            const payTag = b.paymentStatus === 'paid'
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Pagado</span>'
+              : b.paymentStatus === 'package'
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">Bono</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Pago pendiente</span>';
+            return `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-slate-900">${escapeHtml(b.clientName)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">${escapeHtml(service.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200 text-slate-700">${escapeHtml(b.modality)}</span>
+                    ${payTag}
+                  </div>
+                  <p class="text-xs text-slate-600">
+                    <strong>${escapeHtml(day.fullLabel)}</strong> a las <strong>${escapeHtml(b.time)}</strong> · Tel: ${escapeHtml(b.phone)}
+                  </p>
+                  ${b.notes ? `<p class="text-xs text-slate-500 italic">"${escapeHtml(b.notes)}"</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <a href="${buildWhatsAppUrl(b.phone, `Hola ${b.clientName}, te recuerdo tu clase de ${service.name} el ${day.fullLabel} a las ${b.time} (${b.modality}). ¡Nos vemos!`)}"
+                    target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    Recordar clase
+                  </a>
+                  ${b.paymentStatus === 'pending' ? `
+                    <a href="${buildWhatsAppUrl(b.phone, `Hola ${b.clientName}, te recuerdo que tienes un pago pendiente por tu sesión de ${service.name} (${day.fullLabel}, ${b.time}). ¡Gracias!`)}"
+                      target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 transition-colors">
+                      Cobrar WhatsApp
+                    </a>
+                    <button type="button" data-mark-booking-paid="${b.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors">Marcar pagado</button>
+                  ` : ''}
+                  <button type="button" data-cancel-booking="${b.id}"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 transition-colors">
+                    Anular
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderClientPaymentAndSupplements() {
+        const myPendingPay = state.paymentReminders.find(p => p.isMine && p.status === 'pending');
+        if (myPendingPay) {
+          clientPaymentBanner.classList.remove('hidden');
+          clientPaymentText.textContent = `${myPendingPay.concept} (${myPendingPay.amount}) · ${myPendingPay.dueDate}`;
+          btnClientNotifyPayment.dataset.payId = myPendingPay.id;
+        } else {
+          clientPaymentBanner.classList.add('hidden');
+        }
+
+        supplementsCatalogEl.innerHTML = SUPPLEMENTS_CATALOG.map(item => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</span>
+                <span class="text-xs font-extrabold text-emerald-700">${escapeHtml(item.price)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.note)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button type="button" data-add-supp-id="${item.id}" data-supp-intent="Quiero comprar"
+                class="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[11px] font-bold transition-colors">
+                Comprar
+              </button>
+              <button type="button" data-add-supp-id="${item.id}" data-supp-intent="Lo requiero"
+                class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition-colors">
+                Lo requiero
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        const mineSupps = state.supplementRequests.filter(s => s.isMine);
+        clientSupplementsBadge.textContent = `${mineSupps.length} en lista`;
+        if (mineSupps.length === 0) {
+          clientSupplementsListEl.innerHTML = '';
+        } else {
+          clientSupplementsListEl.innerHTML = mineSupps.map(s => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(s.supplementName)}</span>
+                <span class="text-slate-600"> · ${escapeHtml(s.intent)}</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'delivered' ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">
+                  ${s.status === 'delivered' ? 'Entregado' : 'Solicitado'}
+                </span>
+              </div>
+              <button type="button" data-remove-supp="${s.id}" class="text-rose-600 hover:text-rose-800 font-semibold px-2 py-1">Quitar</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderTrainerPaymentsAndSupplements() {
+        if (state.paymentReminders.length === 0) {
+          trainerPaymentsList.innerHTML = '<p class="text-sm text-slate-500 py-2">No hay recordatorios de pago registrados.</p>';
+        } else {
+          trainerPaymentsList.innerHTML = state.paymentReminders.map(p => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(p.clientName)}</span>
+                  <span class="text-xs font-extrabold text-slate-800">${escapeHtml(p.amount)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                    ${p.status === 'paid' ? 'Pagado' : p.reminded ? 'Recordatorio enviado' : 'Pendiente'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500">${escapeHtml(p.concept)} · ${escapeHtml(p.dueDate)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${p.status === 'pending' ? `
+                  <a href="${buildWhatsAppUrl(p.phone, `Hola ${p.clientName}, te recuerdo tu pago pendiente de ${p.concept} (${p.amount}). ¡Cualquier duda me avisas!`)}"
+                    target="_blank" rel="noopener noreferrer" data-send-reminder="${p.id}"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    Avisar WhatsApp
+                  </a>
+                  <button type="button" data-mark-pay-paid="${p.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 transition-colors">
+                    Marcar pagado
+                  </button>
+                ` : ''}
+                <button type="button" data-delete-pay="${p.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (state.supplementRequests.length === 0) {
+          trainerSupplementsList.innerHTML = '<p class="text-sm text-slate-500 py-2">Ningún cliente ha solicitado suplementos todavía.</p>';
+        } else {
+          trainerSupplementsList.innerHTML = state.supplementRequests.map(s => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(s.clientName)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-800">${escapeHtml(s.supplementName)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${s.status === 'delivered' ? 'Entregado' : escapeHtml(s.intent)}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${s.status === 'pending' ? `
+                  <button type="button" data-deliver-supp="${s.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition-colors">
+                    Marcar entregado
+                  </button>
+                ` : ''}
+                <button type="button" data-remove-supp="${s.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderRoutines() {
+        routineExerciseRows.innerHTML = state.draftExercises.map((ex, idx) => `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <input type="text" data-ex-idx="${idx}" data-ex-field="name" value="${escapeHtml(ex.name)}" placeholder="Ejercicio (ej. Flexiones)" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" data-ex-idx="${idx}" data-ex-field="setsReps" value="${escapeHtml(ex.setsReps)}" placeholder="Series x Reps (ej. 4x12)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" data-ex-idx="${idx}" data-ex-field="notes" value="${escapeHtml(ex.notes)}" placeholder="Descanso / Nota" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" data-remove-ex-idx="${idx}" class="sm:col-span-1 text-xs font-semibold text-rose-500 hover:text-rose-700 py-1 text-center" title="Quitar">✕</button>
+          </div>
+        `).join('');
+
+        if (state.routines.length === 0) {
+          trainerSavedRoutines.innerHTML = '';
+          clientRoutinesPanel.classList.add('hidden');
+        } else {
+          clientRoutinesPanel.classList.remove('hidden');
+          const renderRoutineCard = (r, isTrainer) => {
+            const exList = r.exercises.map(e =>
+              `<li class="text-xs text-slate-700">• <strong>${escapeHtml(e.name)}</strong>${e.setsReps ? ` — ${escapeHtml(e.setsReps)}` : ''}${e.notes ? ` <span class="text-slate-500">(${escapeHtml(e.notes)})</span>` : ''}</li>`
+            ).join('');
+            const waText = `Hola ${r.clientName}, como no pudiste asistir hoy te dejo tu rutina de respaldo: *${r.title}*\n\n${r.exercises.map(e => `- ${e.name}${e.setsReps ? ' (' + e.setsReps + ')' : ''}${e.notes ? ' - ' + e.notes : ''}`).join('\n')}${r.notes ? '\n\nNotas: ' + r.notes : ''}`;
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <span class="text-sm font-bold text-slate-900">${escapeHtml(r.title)}</span>
+                    <span class="text-xs text-slate-500 ml-1.5">· ${escapeHtml(r.clientName)}</span>
+                  </div>
+                  ${isTrainer ? `
+                    <div class="flex items-center gap-2">
+                      <a href="${buildWhatsAppUrl(r.phone, waText)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+                        WhatsApp
+                      </a>
+                      <button type="button" data-delete-routine="${r.id}" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1">Eliminar</button>
+                    </div>
+                  ` : ''}
+                </div>
+                <ul class="space-y-0.5">${exList}</ul>
+                ${r.notes ? `<p class="text-xs text-slate-500 italic">${escapeHtml(r.notes)}</p>` : ''}
+              </div>
+            `;
+          };
+          trainerSavedRoutines.innerHTML = state.routines.map(r => renderRoutineCard(r, true)).join('');
+          clientRoutinesList.innerHTML = state.routines.map(r => renderRoutineCard(r, false)).join('');
+        }
+      }
+
+      function renderClientTabs() {
+        document.querySelectorAll('[data-client-tab]').forEach(btn => {
+          const active = btn.dataset.clientTab === state.clientTab;
+          btn.className = active
+            ? 'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm'
+            : 'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white border border-slate-200 text-slate-700 hover:bg-slate-100';
+        });
+        clientTabBooking.classList.toggle('hidden', state.clientTab !== 'booking');
+        clientTabVirtual.classList.toggle('hidden', state.clientTab !== 'virtual');
+        clientTabWeekend.classList.toggle('hidden', state.clientTab !== 'weekend');
+      }
+
+      function renderVirtualTab() {
+        virtualServicesGrid.innerHTML = VIRTUAL_SERVICES.map(vs => {
+          const active = vs.id === state.selectedVirtualServiceId;
+          return `
+            <button type="button" data-virtual-service-id="${vs.id}"
+              class="text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
+                active
+                  ? 'bg-emerald-50/70 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm'
+                  : 'bg-white border-slate-200 hover:border-slate-300'
+              }">
+              <div class="flex items-center justify-between w-full">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${active ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-600'}">${escapeHtml(vs.duration)}</span>
+                <span class="text-[11px] font-bold ${active ? 'text-emerald-700' : 'text-slate-400'}">${escapeHtml(vs.tag)}</span>
+              </div>
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(vs.name)}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(vs.description)}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        virtualDateSelect.innerHTML = DAYS.map(d => `
+          <option value="${d.iso}" ${d.iso === state.virtualDateIso ? 'selected' : ''}>${escapeHtml(d.fullLabel)}</option>
+        `).join('');
+
+        const virtualTimes = ['07:00', '08:30', '10:00', '12:00', '16:00', '17:30', '19:00', '20:30'];
+        virtualSlotsGrid.innerHTML = virtualTimes.map(time => {
+          const key = `${state.virtualDateIso}|${time}`;
+          const isBlocked = !!state.blockedSlots[key];
+          const existing = getSlotBookings(state.virtualDateIso, time);
+          const isBusy = isBlocked || existing.length > 0;
+          if (isBusy) {
+            return `
+              <button type="button" disabled class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-left opacity-60 cursor-not-allowed">
+                <div class="text-sm font-bold text-slate-400 line-through">${time}</div>
+                <div class="text-[11px] text-slate-400">No disponible</div>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" data-book-virtual-time="${time}"
+              class="p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition-all shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-slate-900">${time}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Online</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Reservar videollamada</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderWeekendTab() {
+        let totalEx = 0;
+        let doneEx = 0;
+        DEFAULT_WEEKEND_ROUTINES.forEach(r => {
+          r.exercises.forEach(ex => {
+            totalEx++;
+            if (state.weekendCompleted[ex.id]) doneEx++;
+          });
+        });
+        const pct = totalEx > 0 ? Math.round((doneEx / totalEx) * 100) : 0;
+        weekendProgressText.textContent = `${pct}% (${doneEx}/${totalEx})`;
+
+        weekendRoutinesContainer.innerHTML = DEFAULT_WEEKEND_ROUTINES.map(r => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-1">${escapeHtml(r.dayLabel)}</span>
+              <h3 class="text-base font-bold text-slate-900">${escapeHtml(r.title)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.note)}</p>
+            </div>
+            <div class="space-y-2">
+              ${r.exercises.map(ex => {
+                const checked = !!state.weekendCompleted[ex.id];
+                return `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                    checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                  }">
+                    <input type="checkbox" data-weekend-ex="${ex.id}" ${checked ? 'checked' : ''} class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+                    <div class="flex-1">
+                      <div class="text-xs sm:text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(ex.name)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(ex.detail)}</div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderMode();
+        renderClientTabs();
+        renderServices();
+        renderDateStrip();
+        renderTimeSlots();
+        renderMyBookings();
+        renderClientPaymentAndSupplements();
+        renderVirtualTab();
+        renderWeekendTab();
+        renderTrainerView();
+        renderTrainerPaymentsAndSupplements();
+        renderRoutines();
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function openBookingModal(time) {
+        const service = getService(state.selectedServiceId);
+        const day = getDayInfo(state.selectedDateIso);
+        pendingSlot = {
+          serviceId: service.id,
+          dateIso: day.iso,
+          time
+        };
+        modalServiceTitle.textContent = `${service.name} (${service.duration})`;
+        modalDatetimeLabel.textContent = `${day.fullLabel} · ${time} hrs`;
+        bookingModal.classList.remove('hidden');
+        bookingModal.classList.add('flex');
+        inputName.focus();
+      }
+
+      function closeBookingModal() {
+        pendingSlot = null;
+        bookingForm.reset();
+        bookingModal.classList.add('hidden');
+        bookingModal.classList.remove('flex');
+      }
+
+      // Event Listeners
+      btnModeClient.addEventListener('click', () => {
+        state.mode = 'client';
+        saveState();
+        renderAll();
+      });
+
+      btnModeTrainer.addEventListener('click', () => {
+        state.mode = 'trainer';
+        saveState();
+        renderAll();
+      });
+
+      btnToggleMyBookings.addEventListener('click', () => {
+        state.showMyBookings = !state.showMyBookings;
+        saveState();
+        renderMyBookings();
+      });
+
+      btnCloseMyBookings.addEventListener('click', () => {
+        state.showMyBookings = false;
+        saveState();
+        renderMyBookings();
+      });
+
+      serviceCardsEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-service-id]');
+        if (!btn) return;
+        state.selectedServiceId = btn.dataset.serviceId;
+        saveState();
+        renderAll();
+      });
+
+      dateStripEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-date-iso]');
+        if (!btn) return;
+        state.selectedDateIso = btn.dataset.dateIso;
+        saveState();
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-client-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.clientTab = btn.dataset.clientTab;
+          saveState();
+          renderAll();
+        });
+      });
+
+      virtualServicesGrid.addEventListener('click', e => {
+        const btn = e.target.closest('[data-virtual-service-id]');
+        if (!btn) return;
+        state.selectedVirtualServiceId = btn.dataset.virtualServiceId;
+        saveState();
+        renderVirtualTab();
+      });
+
+      virtualDateSelect.addEventListener('change', e => {
+        state.virtualDateIso = e.target.value;
+        saveState();
+        renderVirtualTab();
+      });
+
+      virtualSlotsGrid.addEventListener('click', e => {
+        const btn = e.target.closest('[data-book-virtual-time]');
+        if (!btn) return;
+        const service = getService(state.selectedVirtualServiceId);
+        const day = getDayInfo(state.virtualDateIso);
+        pendingSlot = {
+          serviceId: service.id,
+          dateIso: day.iso,
+          time: btn.dataset.bookVirtualTime
+        };
+        modalServiceTitle.textContent = `${service.name} (${service.duration})`;
+        modalDatetimeLabel.textContent = `${day.fullLabel} · ${btn.dataset.bookVirtualTime} hrs`;
+        inputModality.value = 'Online';
+        bookingModal.classList.remove('hidden');
+        bookingModal.classList.add('flex');
+        inputName.focus();
+      });
+
+      weekendRoutinesContainer.addEventListener('change', e => {
+        const cb = e.target.closest('[data-weekend-ex]');
+        if (!cb) return;
+        state.weekendCompleted[cb.dataset.weekendEx] = cb.checked;
+        saveState();
+        renderWeekendTab();
+      });
+
+      timeSlotsGridEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-book-time]');
+        if (!btn) return;
+        inputModality.value = 'Presencial';
+        openBookingModal(btn.dataset.bookTime);
+      });
+
+      btnClientNotifyPayment.addEventListener('click', () => {
+        const payId = btnClientNotifyPayment.dataset.payId;
+        const item = state.paymentReminders.find(p => p.id === payId);
+        if (item) {
+          item.status = 'paid';
+          saveState();
+          renderAll();
+          showToast('¡Gracias! Pago marcado como realizado.');
+        }
+      });
+
+      supplementsCatalogEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-add-supp-id]');
+        if (!btn) return;
+        const item = SUPPLEMENTS_CATALOG.find(c => c.id === btn.dataset.addSuppId);
+        if (!item) return;
+        state.supplementRequests.push({
+          id: 's_' + Date.now(),
+          clientName: 'Cliente (Tú)',
+          supplementName: item.name,
+          price: item.price,
+          intent: btn.dataset.suppIntent,
+          status: 'pending',
+          isMine: true
+        });
+        saveState();
+        renderAll();
+        showToast(`${item.name} añadido a tu lista (${btn.dataset.suppIntent}).`);
+      });
+
+      customSupplementForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const clientName = inputCustomSuppClient.value.trim();
+        const supplementName = inputCustomSuppName.value.trim();
+        if (!clientName || !supplementName) return;
+        state.supplementRequests.push({
+          id: 's_' + Date.now(),
+          clientName,
+          supplementName,
+          price: 'A consultar',
+          intent: inputCustomSuppIntent.value,
+          status: 'pending',
+          isMine: true
+        });
+        customSupplementForm.reset();
+        saveState();
+        renderAll();
+        showToast('Solicitud de suplemento enviada al entrenador.');
+      });
+
+      trainerPaymentForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const clientName = payClientName.value.trim();
+        const phone = payClientPhone.value.trim();
+        const concept = payConcept.value.trim();
+        const amount = payAmount.value.trim();
+        if (!clientName || !concept || !amount) return;
+        state.paymentReminders.unshift({
+          id: 'p_' + Date.now(),
+          clientName,
+          phone,
+          concept,
+          amount,
+          dueDate: 'Hoy',
+          status: 'pending',
+          reminded: false,
+          isMine: true
+        });
+        trainerPaymentForm.reset();
+        saveState();
+        renderAll();
+        showToast('Recordatorio de pago creado.');
+      });
+
+      routineExerciseRows.addEventListener('input', e => {
+        const idx = e.target.dataset.exIdx;
+        const field = e.target.dataset.exField;
+        if (idx === undefined || !field) return;
+        state.draftExercises[Number(idx)][field] = e.target.value;
+        saveState();
+      });
+
+      routineExerciseRows.addEventListener('click', e => {
+        const btn = e.target.closest('[data-remove-ex-idx]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removeExIdx);
+        if (state.draftExercises.length === 1) {
+          state.draftExercises = [{ name: '', setsReps: '', notes: '' }];
+        } else {
+          state.draftExercises.splice(idx, 1);
+        }
+        saveState();
+        renderRoutines();
+      });
+
+      btnAddExerciseRow.addEventListener('click', () => {
+        state.draftExercises.push({ name: '', setsReps: '', notes: '' });
+        saveState();
+        renderRoutines();
+      });
+
+      btnClearRoutine.addEventListener('click', () => {
+        routineBuilderForm.reset();
+        state.draftExercises = [{ name: '', setsReps: '', notes: '' }];
+        saveState();
+        renderRoutines();
+        showToast('Plantilla de rutina limpiada.', 'info');
+      });
+
+      btnSendRoutineWa.addEventListener('click', () => {
+        const clientName = routineClientName.value.trim() || 'alumno';
+        const title = routineTitle.value.trim() || 'Rutina de respaldo';
+        const validEx = state.draftExercises.filter(x => x.name.trim());
+        const notes = routineNotes.value.trim();
+        if (validEx.length === 0) {
+          showToast('Agrega al menos un ejercicio antes de enviar.', 'info');
+          return;
+        }
+        const msg = `Hola ${clientName}, como no pudiste asistir hoy te dejo tu rutina de respaldo: *${title}*\n\n${validEx.map(e => `- ${e.name}${e.setsReps ? ' (' + e.setsReps + ')' : ''}${e.notes ? ' - ' + e.notes : ''}`).join('\n')}${notes ? '\n\nNotas: ' + notes : ''}`;
+        window.open(buildWhatsAppUrl(routineClientPhone.value.trim(), msg), '_blank', 'noopener,noreferrer');
+      });
+
+      routineBuilderForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const clientName = routineClientName.value.trim();
+        const title = routineTitle.value.trim();
+        const validEx = state.draftExercises.filter(x => x.name.trim());
+        if (!clientName || !title || validEx.length === 0) {
+          showToast('Completa cliente, título y al menos un ejercicio.', 'info');
+          return;
+        }
+        state.routines.unshift({
+          id: 'r_' + Date.now(),
+          clientName,
+          phone: routineClientPhone.value.trim(),
+          title,
+          exercises: validEx.map(x => ({ ...x })),
+          notes: routineNotes.value.trim()
+        });
+        routineBuilderForm.reset();
+        state.draftExercises = [{ name: '', setsReps: '', notes: '' }];
+        saveState();
+        renderAll();
+        showToast('Rutina guardada y asignada.');
+      });
+
+      document.addEventListener('click', e => {
+        const cancelBtn = e.target.closest('[data-cancel-booking]');
+        if (cancelBtn) {
+          const id = cancelBtn.dataset.cancelBooking;
+          state.bookings = state.bookings.filter(b => b.id !== id);
+          saveState();
+          renderAll();
+          showToast('Reserva cancelada y cupo liberado.', 'info');
+          return;
+        }
+        const markBookingPaid = e.target.closest('[data-mark-booking-paid]');
+        if (markBookingPaid) {
+          const b = state.bookings.find(x => x.id === markBookingPaid.dataset.markBookingPaid);
+          if (b) {
+            b.paymentStatus = 'paid';
+            saveState();
+            renderAll();
+            showToast('Sesión marcada como pagada.');
+          }
+          return;
+        }
+        const sendRem = e.target.closest('[data-send-reminder]');
+        if (sendRem) {
+          const p = state.paymentReminders.find(x => x.id === sendRem.dataset.sendReminder);
+          if (p) {
+            p.reminded = true;
+            saveState();
+            renderAll();
+            showToast(`Recordatorio enviado a ${p.clientName} (${p.amount}).`);
+          }
+          return;
+        }
+        const markPayPaid = e.target.closest('[data-mark-pay-paid]');
+        if (markPayPaid) {
+          const p = state.paymentReminders.find(x => x.id === markPayPaid.dataset.markPayPaid);
+          if (p) {
+            p.status = 'paid';
+            saveState();
+            renderAll();
+            showToast('Pago registrado como completado.');
+          }
+          return;
+        }
+        const delPay = e.target.closest('[data-delete-pay]');
+        if (delPay) {
+          state.paymentReminders = state.paymentReminders.filter(x => x.id !== delPay.dataset.deletePay);
+          saveState();
+          renderAll();
+          return;
+        }
+        const deliverSupp = e.target.closest('[data-deliver-supp]');
+        if (deliverSupp) {
+          const s = state.supplementRequests.find(x => x.id === deliverSupp.dataset.deliverSupp);
+          if (s) {
+            s.status = 'delivered';
+            saveState();
+            renderAll();
+            showToast('Suplemento marcado como entregado.');
+          }
+          return;
+        }
+        const delRoutine = e.target.closest('[data-delete-routine]');
+        if (delRoutine) {
+          state.routines = state.routines.filter(r => r.id !== delRoutine.dataset.deleteRoutine);
+          saveState();
+          renderAll();
+          showToast('Rutina eliminada.', 'info');
+          return;
+        }
+        const removeSupp = e.target.closest('[data-remove-supp]');
+        if (removeSupp) {
+          state.supplementRequests = state.supplementRequests.filter(x => x.id !== removeSupp.dataset.removeSupp);
+          saveState();
+          renderAll();
+          showToast('Solicitud eliminada.', 'info');
+        }
+      });
+
+      trainerDateSelect.addEventListener('change', e => {
+        state.trainerDateIso = e.target.value;
+        saveState();
+        renderTrainerView();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      trainerFilterService.addEventListener('change', e => {
+        state.trainerFilterService = e.target.value;
+        saveState();
+        renderTrainerView();
+      });
+
+      trainerSlotsGrid.addEventListener('click', e => {
+        const btn = e.target.closest('[data-toggle-block]');
+        if (!btn) return;
+        const key = btn.dataset.toggleBlock;
+        state.blockedSlots[key] = !state.blockedSlots[key];
+        saveState();
+        renderAll();
+        showToast(state.blockedSlots[key] ? 'Horario bloqueado.' : 'Horario habilitado nuevamente.');
+      });
+
+      btnResetDemo.addEventListener('click', () => {
+        state = getDefaultState();
+        state.mode = 'trainer';
+        saveState();
+        renderAll();
+        showToast('Datos de demostración restablecidos.');
+      });
+
+      btnCloseModal.addEventListener('click', closeBookingModal);
+      btnCancelModal.addEventListener('click', closeBookingModal);
+
+      bookingModal.addEventListener('click', e => {
+        if (e.target === bookingModal) closeBookingModal();
+      });
+
+      bookingForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!pendingSlot) return;
+
+        const name = inputName.value.trim();
+        const phone = inputPhone.value.trim();
+        if (!name || !phone) return;
+
+        const avail = getSlotAvailability(pendingSlot.dateIso, pendingSlot.time, pendingSlot.serviceId);
+        if (!avail.available) {
+          closeBookingModal();
+          showToast('Este horario ya no está disponible.', 'info');
+          renderAll();
+          return;
+        }
+
+        state.bookings.push({
+          id: 'b_' + Date.now(),
+          serviceId: pendingSlot.serviceId,
+          dateIso: pendingSlot.dateIso,
+          time: pendingSlot.time,
+          clientName: name,
+          phone,
+          modality: inputModality.value,
+          paymentStatus: inputPaymentStatus.value,
+          notes: inputNotes.value.trim(),
+          createdAt: Date.now(),
+          isMine: true
+        });
+        state.showMyBookings = true;
+        saveState();
+        closeBookingModal();
+        renderAll();
+        showToast('¡Sesión reservada con éxito!');
+      });
+
+      renderAll();
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
