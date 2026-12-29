@@ -1,0 +1,12 @@
+name = "emmanuelrtrainer"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "awo-calendario-db"
+database_id = "3433ff3e-3021-4870-8284-3d1bd03f4f05"

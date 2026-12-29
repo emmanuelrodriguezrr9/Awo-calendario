@@ -1,20 +1,35 @@
-# Awo Calendario
+# Awo Calendario — Cloudflare Workers + D1
 
-Aplicación web progresiva (PWA) de reservas, recordatorios por WhatsApp, gestión de suplementos, entrenamiento virtual y rutinas de fin de semana para **Emmanuel Rodríguez**.
+Paquete completo listo para conectar tu aplicación **Awo Calendario** con una base de datos real **Cloudflare D1 (gratis)** sin instalar nada en tu computadora.
 
-## Estructura del repositorio
+## Pasos en Cloudflare Dashboard (5 minutos)
 
-- `index.html`: Aplicación completa (Vista Cliente y Vista Entrenador).
-- `manifest.json`: Configuración PWA para instalar en iOS y Android.
-- `sw.js`: Service Worker básico para instalación.
-- `icon-192.png` / `icon-512.png`: Iconos de la aplicación.
+1. **Crea la base de datos D1:**
+   - En Cloudflare, ve a **Storage & databases** > **D1 SQL Database** > **Create**.
+   - Escribe el nombre **`awo-calendario-db`** y pulsa **Create**.
+   - Copia el **Database ID** que aparece en la pantalla.
 
-## Cómo publicar con Cloudflare Pages (Connect to Git)
+2. **Crea las tablas:**
+   - Dentro de tu nueva base de datos `awo-calendario-db`, abre la pestaña **Console**.
+   - Abre el archivo `schema.sql` de este ZIP, copia todo su contenido, pégalo en la consola y pulsa **Execute**.
 
-1. Sube este repositorio a GitHub.
-2. En Cloudflare Dashboard ve a **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
-3. Selecciona este repositorio.
-4. En **Build configuration**:
-   - **Build command:** déjalo vacío (o `exit 0`).
-   - **Build output directory:** `/`
-5. Haz clic en **Save and Deploy**.
+3. **Actualiza `wrangler.toml`:**
+   - Abre `wrangler.toml` con el Bloc de notas y reemplaza `PEGA_AQUI_TU_DATABASE_ID` por el **Database ID** que copiaste en el paso 1.
+
+4. **Sube los archivos a GitHub:**
+   - Sube a tu repositorio **`Awo-calendario`** en GitHub:
+     - `worker.js`
+     - `wrangler.toml`
+     - `schema.sql`
+     - La carpeta `public/` (con `index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`)
+   - Haz clic en **Commit changes**.
+
+5. **Conecta el binding en tu Worker (si Cloudflare te lo pide):**
+   - Ve a **Workers & Pages** > **`emmanuelrtrainer`** > **Settings** > **Bindings** > **Add** > **D1 database**.
+   - **Variable name:** `DB`
+   - **D1 database:** `awo-calendario-db`
+   - Guarda y espera 30 segundos a que Cloudflare publique la nueva versión.
+
+## Cuenta inicial de Entrenador
+- **Correo:** `emmanuel@awocalendario.com`
+- **Contraseña:** `2026`
