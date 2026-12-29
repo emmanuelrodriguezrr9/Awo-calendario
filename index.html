@@ -329,6 +329,11 @@
         </div>
       </div>
 
+      <button id="btn-open-auth" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition-colors">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span>Iniciar sesión / Registrarse</span>
+      </button>
+
       <div id="header-user-controls" class="hidden flex items-center gap-2 flex-wrap">
         <span id="header-user-badge" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200"></span>
         <!-- Mode Switcher (visible only for Trainer) -->
@@ -351,17 +356,18 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
 
-    <!-- AUTH VIEW (Login / Register) -->
-    <section id="view-auth" class="max-w-md mx-auto py-6 space-y-5">
-      <div class="text-center space-y-2">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 shadow-md mx-auto">
-          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+    <!-- AUTH MODAL (opens on click or when guest tries to modify data) -->
+    <section id="view-auth" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xl space-y-4 max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Awo Calendario</h2>
+            <p id="auth-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Inicia sesión o crea tu cuenta para reservar y guardar tus cambios.</p>
+          </div>
+          <button id="btn-close-auth" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
         </div>
-        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Bienvenido a Awo Calendario</h2>
-        <p class="text-sm text-slate-500">Inicia sesión o crea tu cuenta para reservar tus entrenamientos con Emmanuel Rodríguez.</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-md space-y-4">
         <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
           <button id="auth-tab-login" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm">
             Iniciar sesión
@@ -411,11 +417,6 @@
           </button>
         </form>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-          <p class="font-bold text-slate-800">Acceso rápido de prueba:</p>
-          <p>• <strong>Entrenador:</strong> <code>emmanuel@awocalendario.com</code> · clave: <code>2026</code></p>
-          <p>• <strong>Cliente:</strong> crea tu propia cuenta en la pestaña <em>Crear cuenta</em>.</p>
-        </div>
       </div>
     </section>
 
@@ -637,6 +638,22 @@
         </div>
       </div>
 
+      <!-- Trainer Section Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button id="trainer-tab-btn-agenda" type="button" data-trainer-tab="agenda"
+          class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>Agenda y Gestión</span>
+        </button>
+        <button id="trainer-tab-btn-clients" type="button" data-trainer-tab="clients"
+          class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">
+          <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+          <span>Clientes Registrados</span>
+          <span id="trainer-clients-tab-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">0</span>
+        </button>
+      </div>
+
+      <div id="trainer-tab-agenda" class="space-y-6">
       <!-- KPIs -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -681,20 +698,7 @@
         <div id="trainer-bookings-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Registered Clients List -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 class="font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
-              Clientes registrados
-            </h3>
-            <p class="text-xs text-slate-500">Personas con cuenta activa en Awo Calendario.</p>
-          </div>
-          <span id="kpi-registered-users" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 clientes</span>
-        </div>
-        <div id="trainer-users-list" class="space-y-2"></div>
-      </div>
+
 
       <!-- Trainer Session Packages / Bonos -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
@@ -806,6 +810,26 @@
 
         <div id="trainer-saved-routines" class="space-y-2 pt-2"></div>
       </div>
+      </div><!-- end #trainer-tab-agenda -->
+
+      <!-- TRAINER TAB: CLIENTES REGISTRADOS -->
+      <div id="trainer-tab-clients" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+                <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                Clientes registrados
+              </h3>
+              <p class="text-xs text-slate-500">Lista de todas las personas con cuenta creada y acceso directo a su WhatsApp.</p>
+            </div>
+            <span id="kpi-registered-users" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 cliente(s)</span>
+          </div>
+          <input id="trainer-clients-search" type="search" placeholder="Buscar cliente por nombre, correo o WhatsApp..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="trainer-users-list" class="space-y-2.5"></div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -903,7 +927,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'awo_calendario_state_v8';
+      const STORAGE_KEY = 'awo_calendario_state_v9';
 
       const VIRTUAL_SERVICES = [
         {
@@ -1038,25 +1062,10 @@
               phone: '+57 300 000 0000',
               password: '2026',
               role: 'trainer'
-            },
-            {
-              id: 'u_carlos',
-              name: 'Carlos Méndez',
-              email: 'carlos@ejemplo.com',
-              phone: '+57 300 123 4567',
-              password: '1234',
-              role: 'client'
-            },
-            {
-              id: 'u_laura',
-              name: 'Laura Gómez',
-              email: 'laura@ejemplo.com',
-              phone: '+57 311 456 7890',
-              password: '1234',
-              role: 'client'
             }
           ],
           clientTab: 'booking',
+          trainerTab: 'agenda',
           selectedVirtualServiceId: 'virtual_1a1',
           virtualDateIso: todayIso,
           weekendCompleted: {},
@@ -1066,109 +1075,12 @@
           trainerFilterService: 'all',
           showMyBookings: false,
           blockedSlots: {},
-          packages: [
-            {
-              id: 'pkg_demo_1',
-              clientName: 'Laura Gómez',
-              phone: '+573114567890',
-              total: 8,
-              remaining: 2
-            },
-            {
-              id: 'pkg_demo_2',
-              clientName: 'Carlos Méndez',
-              phone: '+573001234567',
-              total: 12,
-              remaining: 7
-            }
-          ],
+          packages: [],
           routines: [],
           draftExercises: [{ name: '', setsReps: '', notes: '' }],
-          paymentReminders: [
-            {
-              id: 'p_demo_1',
-              clientName: 'Carlos Méndez',
-              phone: '+573001234567',
-              concept: 'Renovación Bono 8 Sesiones',
-              amount: '$320.000 COP',
-              dueDate: 'Vence mañana',
-              status: 'pending',
-              reminded: false,
-              isMine: true
-            },
-            {
-              id: 'p_demo_2',
-              clientName: 'Laura Gómez',
-              phone: '+573114567890',
-              concept: 'Mensualidad Funcional',
-              amount: '$240.000 COP',
-              dueDate: 'Pendiente hace 2 días',
-              status: 'pending',
-              reminded: true,
-              isMine: false
-            }
-          ],
-          supplementRequests: [
-            {
-              id: 's_demo_1',
-              clientName: 'Carlos Méndez',
-              supplementName: 'Creatina Monohidratada',
-              price: '$95.000 COP',
-              intent: 'Quiero comprar',
-              status: 'pending',
-              isMine: false
-            },
-            {
-              id: 's_demo_2',
-              clientName: 'Laura Gómez',
-              supplementName: 'Magnesio + Electrolitos',
-              price: '$70.000 COP',
-              intent: 'Lo requiero',
-              status: 'pending',
-              isMine: false
-            }
-          ],
-          bookings: [
-            {
-              id: 'b_demo_1',
-              serviceId: 'personal',
-              dateIso: todayIso,
-              time: '08:00',
-              clientName: 'Carlos Méndez',
-              phone: '+57 300 123 4567',
-              modality: 'Presencial',
-              paymentStatus: 'pending',
-              notes: 'Trabajo de hipertrofia tren superior',
-              createdAt: Date.now() - 3600000,
-              isMine: false
-            },
-            {
-              id: 'b_demo_2',
-              serviceId: 'personal',
-              dateIso: todayIso,
-              time: '17:00',
-              clientName: 'Laura Gómez',
-              phone: '+57 311 456 7890',
-              modality: 'Presencial',
-              paymentStatus: 'package',
-              notes: '',
-              createdAt: Date.now() - 1800000,
-              isMine: false
-            },
-            {
-              id: 'b_demo_3',
-              serviceId: 'courtesy',
-              dateIso: todayIso,
-              time: '17:00',
-              clientName: 'Diego Ruiz',
-              phone: '+57 320 987 6543',
-              modality: 'Presencial',
-              paymentStatus: 'paid',
-              notes: '',
-              createdAt: Date.now() - 1200000,
-              isMine: false
-            }
-          ]
+          paymentReminders: [],
+          supplementRequests: [],
+          bookings: []
         };
       }
 
@@ -1204,12 +1116,62 @@
         }
       }
 
+      let d1Available = false;
+
+      async function syncFromD1() {
+        try {
+          const res = await fetch('/api/state', { headers: { Accept: 'application/json' } });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.ok) return;
+          d1Available = true;
+          if (Array.isArray(data.users) && data.users.length > 0) {
+            state.users = data.users.map(u => {
+              const localMatch = state.users.find(lu => lu.id === u.id);
+              return { ...u, password: localMatch ? localMatch.password : '' };
+            });
+          }
+          if (Array.isArray(data.bookings)) state.bookings = data.bookings;
+          if (data.blockedSlots && typeof data.blockedSlots === 'object') state.blockedSlots = data.blockedSlots;
+          if (Array.isArray(data.packages)) state.packages = data.packages;
+          if (Array.isArray(data.paymentReminders)) state.paymentReminders = data.paymentReminders;
+          if (Array.isArray(data.supplementRequests)) state.supplementRequests = data.supplementRequests;
+          if (Array.isArray(data.routines)) state.routines = data.routines;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+      syncFromD1();
+        } catch (e) {
+          // Sin D1 conectado aún, opera en modo local
+        }
+      }
+
+      async function pushToD1() {
+        if (!d1Available) return;
+        try {
+          await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              bookings: state.bookings,
+              blockedSlots: state.blockedSlots,
+              packages: state.packages,
+              paymentReminders: state.paymentReminders,
+              supplementRequests: state.supplementRequests,
+              routines: state.routines
+            })
+          });
+        } catch (e) {
+          // Ignora error de red momentáneo
+        }
+      }
+
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Ignore storage errors
         }
+        pushToD1();
       }
 
       let state = loadState();
@@ -1237,6 +1199,13 @@
       const regPassword = document.getElementById('reg-password');
       const regError = document.getElementById('reg-error');
 
+      const btnOpenAuth = document.getElementById('btn-open-auth');
+      const btnCloseAuth = document.getElementById('btn-close-auth');
+      const authModalSubtitle = document.getElementById('auth-modal-subtitle');
+      const trainerTabAgenda = document.getElementById('trainer-tab-agenda');
+      const trainerTabClients = document.getElementById('trainer-tab-clients');
+      const trainerClientsTabBadge = document.getElementById('trainer-clients-tab-badge');
+      const trainerClientsSearch = document.getElementById('trainer-clients-search');
       const kpiRegisteredUsers = document.getElementById('kpi-registered-users');
       const trainerUsersList = document.getElementById('trainer-users-list');
 
@@ -1371,24 +1340,38 @@
       }
 
       function renderTrainerUsers() {
-        const clients = state.users.filter(u => u.role === 'client');
-        kpiRegisteredUsers.textContent = `${clients.length} cliente(s)`;
+        const allClients = state.users.filter(u => u.role === 'client');
+        const q = (trainerClientsSearch.value || '').trim().toLowerCase();
+        const clients = q
+          ? allClients.filter(u => `${u.name} ${u.email} ${u.phone}`.toLowerCase().includes(q))
+          : allClients;
+        trainerClientsTabBadge.textContent = String(allClients.length);
+        kpiRegisteredUsers.textContent = `${allClients.length} cliente(s)`;
         if (clients.length === 0) {
-          trainerUsersList.innerHTML = '<p class="text-sm text-slate-500 py-2">Aún no hay clientes registrados.</p>';
+          trainerUsersList.innerHTML = q
+            ? '<p class="text-sm text-slate-500 py-2">No se encontraron clientes con esa búsqueda.</p>'
+            : '<p class="text-sm text-slate-500 py-2">Aún no hay clientes registrados.</p>';
           return;
         }
-        trainerUsersList.innerHTML = clients.map(u => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <p class="text-sm font-bold text-slate-900">${escapeHtml(u.name)}</p>
-              <p class="text-xs text-slate-500">${escapeHtml(u.email)} · ${escapeHtml(u.phone)}</p>
+        trainerUsersList.innerHTML = clients.map(u => {
+          const userBookings = state.bookings.filter(b => b.userId === u.id || (b.clientName || '').toLowerCase() === u.name.toLowerCase()).length;
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-sm font-bold text-slate-900">${escapeHtml(u.name)}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">${userBookings} reserva(s)</span>
+                </div>
+                <p class="text-xs text-slate-500">${escapeHtml(u.email)} · ${escapeHtml(u.phone)}</p>
+              </div>
+              <a href="${buildWhatsAppUrl(u.phone, `Hola ${u.name}, te escribo desde Awo Calendario (Emmanuel Rodríguez).`)}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                WhatsApp
+              </a>
             </div>
-            <a href="${buildWhatsAppUrl(u.phone, `Hola ${u.name}, te escribo desde Awo Calendario.`)}" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
-              WhatsApp
-            </a>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       function getService(id) {
@@ -1424,16 +1407,47 @@
         return { available: true, reason: 'Disponible', remaining, capacity };
       }
 
+      function openAuthModal(reason) {
+        authModalSubtitle.textContent = reason || 'Inicia sesión o crea tu cuenta para reservar y guardar tus cambios.';
+        viewAuth.classList.remove('hidden');
+      }
+
+      function closeAuthModal() {
+        viewAuth.classList.add('hidden');
+        loginError.classList.add('hidden');
+        regError.classList.add('hidden');
+      }
+
+      function requireAuth(reason) {
+        if (getCurrentUser()) return true;
+        openAuthModal(reason);
+        return false;
+      }
+
+      function renderTrainerTabs() {
+        const activeTab = state.trainerTab || 'agenda';
+        document.querySelectorAll('[data-trainer-tab]').forEach(btn => {
+          const active = btn.dataset.trainerTab === activeTab;
+          btn.className = active
+            ? 'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm'
+            : 'shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white border border-slate-200 text-slate-700 hover:bg-slate-100';
+        });
+        trainerTabAgenda.classList.toggle('hidden', activeTab !== 'agenda');
+        trainerTabClients.classList.toggle('hidden', activeTab !== 'clients');
+      }
+
       function renderMode() {
         const user = getCurrentUser();
         if (!user) {
-          viewAuth.classList.remove('hidden');
-          viewClient.classList.add('hidden');
-          viewTrainer.classList.add('hidden');
+          btnOpenAuth.classList.remove('hidden');
           headerUserControls.classList.add('hidden');
+          trainerModeSwitcher.classList.add('hidden');
+          viewClient.classList.remove('hidden');
+          viewTrainer.classList.add('hidden');
+          state.mode = 'client';
           return;
         }
-        viewAuth.classList.add('hidden');
+        btnOpenAuth.classList.add('hidden');
         headerUserControls.classList.remove('hidden');
         headerUserBadge.textContent = `${user.name} (${user.role === 'trainer' ? 'Entrenador' : 'Cliente'})`;
 
@@ -2071,6 +2085,7 @@
         renderVirtualTab();
         renderWeekendTab();
         renderTrainerView();
+        renderTrainerTabs();
         renderTrainerUsers();
         renderTrainerPackages();
         renderTrainerPaymentsAndSupplements();
@@ -2122,12 +2137,33 @@
         authTabLogin.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
       });
 
-      loginForm.addEventListener('submit', e => {
+      loginForm.addEventListener('submit', async e => {
         e.preventDefault();
         loginError.classList.add('hidden');
         const email = loginEmail.value.trim().toLowerCase();
         const password = loginPassword.value;
-        const user = state.users.find(u => (u.email || '').toLowerCase() === email && u.password === password);
+        let user = null;
+        if (d1Available) {
+          try {
+            const res = await fetch('/api/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              loginError.textContent = data.error || 'Correo o contraseña incorrectos.';
+              loginError.classList.remove('hidden');
+              return;
+            }
+            user = data.user;
+            if (!state.users.some(u => u.id === user.id)) state.users.push({ ...user, password: '' });
+          } catch (err) {
+            user = state.users.find(u => (u.email || '').toLowerCase() === email && u.password === password);
+          }
+        } else {
+          user = state.users.find(u => (u.email || '').toLowerCase() === email && u.password === password);
+        }
         if (!user) {
           loginError.textContent = 'Correo o contraseña incorrectos.';
           loginError.classList.remove('hidden');
@@ -2137,39 +2173,74 @@
         state.mode = user.role === 'trainer' ? 'trainer' : 'client';
         trainerUnlocked = user.role === 'trainer';
         loginForm.reset();
-        saveState();
+        closeAuthModal();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
         renderAll();
         showToast(`¡Hola, ${user.name}!`);
       });
 
-      registerForm.addEventListener('submit', e => {
+      registerForm.addEventListener('submit', async e => {
         e.preventDefault();
         regError.classList.add('hidden');
         const name = regName.value.trim();
         const email = regEmail.value.trim().toLowerCase();
         const phone = regPhone.value.trim();
         const password = regPassword.value;
-        if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
-          regError.textContent = 'Ya existe una cuenta registrada con ese correo.';
-          regError.classList.remove('hidden');
-          return;
+        let newUser = null;
+        if (d1Available) {
+          try {
+            const res = await fetch('/api/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, phone, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              regError.textContent = data.error || 'No se pudo crear la cuenta.';
+              regError.classList.remove('hidden');
+              return;
+            }
+            newUser = { ...data.user, password: '' };
+          } catch (err) {
+            regError.textContent = 'Error de conexión con la base de datos.';
+            regError.classList.remove('hidden');
+            return;
+          }
+        } else {
+          if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
+            regError.textContent = 'Ya existe una cuenta registrada con ese correo.';
+            regError.classList.remove('hidden');
+            return;
+          }
+          newUser = { id: 'u_' + Date.now(), name, email, phone, password, role: 'client' };
         }
-        const newUser = {
-          id: 'u_' + Date.now(),
-          name,
-          email,
-          phone,
-          password,
-          role: 'client'
-        };
         state.users.push(newUser);
         state.currentUserId = newUser.id;
         state.mode = 'client';
         trainerUnlocked = false;
         registerForm.reset();
-        saveState();
+        closeAuthModal();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
         renderAll();
         showToast(`¡Cuenta creada! Bienvenido/a, ${name}.`);
+      });
+
+      btnOpenAuth.addEventListener('click', () => openAuthModal());
+      btnCloseAuth.addEventListener('click', closeAuthModal);
+      viewAuth.addEventListener('click', e => {
+        if (e.target === viewAuth) closeAuthModal();
+      });
+      document.querySelectorAll('[data-trainer-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.trainerTab = btn.dataset.trainerTab;
+          saveState();
+          renderTrainerTabs();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+      trainerClientsSearch.addEventListener('input', () => {
+        renderTrainerUsers();
+        if (window.lucide) window.lucide.createIcons();
       });
 
       btnLogout.addEventListener('click', () => {
@@ -2313,6 +2384,7 @@
       virtualSlotsGrid.addEventListener('click', e => {
         const btn = e.target.closest('[data-book-virtual-time]');
         if (!btn) return;
+        if (!requireAuth('Inicia sesión o crea tu cuenta para reservar tu clase virtual.')) return;
         const service = getService(state.selectedVirtualServiceId);
         const day = getDayInfo(state.virtualDateIso);
         pendingSlot = {
@@ -2336,6 +2408,10 @@
       weekendRoutinesContainer.addEventListener('change', e => {
         const cb = e.target.closest('[data-weekend-ex]');
         if (!cb) return;
+        if (!requireAuth('Inicia sesión o crea tu cuenta para guardar tu progreso del fin de semana.')) {
+          cb.checked = !cb.checked;
+          return;
+        }
         state.weekendCompleted[cb.dataset.weekendEx] = cb.checked;
         saveState();
         renderWeekendTab();
@@ -2344,6 +2420,7 @@
       timeSlotsGridEl.addEventListener('click', e => {
         const btn = e.target.closest('[data-book-time]');
         if (!btn) return;
+        if (!requireAuth('Inicia sesión o crea tu cuenta para reservar este horario presencial.')) return;
         inputModality.value = 'Presencial';
         openBookingModal(btn.dataset.bookTime);
       });
@@ -2362,6 +2439,7 @@
       supplementsCatalogEl.addEventListener('click', e => {
         const btn = e.target.closest('[data-add-supp-id]');
         if (!btn) return;
+        if (!requireAuth('Inicia sesión o crea tu cuenta para solicitar o comprar suplementos.')) return;
         const item = SUPPLEMENTS_CATALOG.find(c => c.id === btn.dataset.addSuppId);
         if (!item) return;
         state.supplementRequests.push({
@@ -2380,6 +2458,7 @@
 
       customSupplementForm.addEventListener('submit', e => {
         e.preventDefault();
+        if (!requireAuth('Inicia sesión o crea tu cuenta para enviar tu solicitud de suplemento.')) return;
         const clientName = inputCustomSuppClient.value.trim();
         const supplementName = inputCustomSuppName.value.trim();
         if (!clientName || !supplementName) return;
