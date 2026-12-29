@@ -329,13 +329,20 @@
         </div>
       </div>
 
-      <!-- Mode Switcher -->
-      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
-        <button id="btn-mode-client" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
-          Vista Cliente
-        </button>
-        <button id="btn-mode-trainer" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
-          Vista Entrenador
+      <div id="header-user-controls" class="hidden flex items-center gap-2 flex-wrap">
+        <span id="header-user-badge" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200"></span>
+        <!-- Mode Switcher (visible only for Trainer) -->
+        <div id="trainer-mode-switcher" class="hidden flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button id="btn-mode-client" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
+            Vista Cliente
+          </button>
+          <button id="btn-mode-trainer" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+            Vista Entrenador
+          </button>
+        </div>
+        <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          Salir
         </button>
       </div>
     </div>
@@ -343,6 +350,74 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- AUTH VIEW (Login / Register) -->
+    <section id="view-auth" class="max-w-md mx-auto py-6 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 shadow-md mx-auto">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Bienvenido a Awo Calendario</h2>
+        <p class="text-sm text-slate-500">Inicia sesión o crea tu cuenta para reservar tus entrenamientos con Emmanuel Rodríguez.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-md space-y-4">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+          <button id="auth-tab-login" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm">
+            Iniciar sesión
+          </button>
+          <button id="auth-tab-register" type="button" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Crear cuenta
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-3">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+            <input id="login-email" type="email" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p id="login-error" class="hidden text-xs font-semibold text-rose-600"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-sm font-bold shadow-sm transition-colors">
+            Entrar a mi cuenta
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden space-y-3">
+          <div>
+            <label for="reg-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo *</label>
+            <input id="reg-name" type="text" required placeholder="Ej. Sofía Martínez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="reg-email" class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico *</label>
+            <input id="reg-email" type="email" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="reg-phone" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp *</label>
+            <input id="reg-phone" type="tel" required placeholder="+57 300 123 4567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Contraseña * (mín. 4 caracteres)</label>
+            <input id="reg-password" type="password" required minlength="4" placeholder="Crea tu contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p id="reg-error" class="hidden text-xs font-semibold text-rose-600"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition-colors">
+            Crear mi cuenta de cliente
+          </button>
+        </form>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Acceso rápido de prueba:</p>
+          <p>• <strong>Entrenador:</strong> <code>emmanuel@awocalendario.com</code> · clave: <code>2026</code></p>
+          <p>• <strong>Cliente:</strong> crea tu propia cuenta en la pestaña <em>Crear cuenta</em>.</p>
+        </div>
+      </div>
+    </section>
 
     <!-- CLIENT VIEW -->
     <section id="view-client" class="space-y-6">
@@ -606,6 +681,21 @@
         <div id="trainer-bookings-list" class="space-y-2.5"></div>
       </div>
 
+      <!-- Registered Clients List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+              Clientes registrados
+            </h3>
+            <p class="text-xs text-slate-500">Personas con cuenta activa en Awo Calendario.</p>
+          </div>
+          <span id="kpi-registered-users" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 clientes</span>
+        </div>
+        <div id="trainer-users-list" class="space-y-2"></div>
+      </div>
+
       <!-- Trainer Session Packages / Bonos -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div>
@@ -813,7 +903,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'awo_calendario_state_v7';
+      const STORAGE_KEY = 'awo_calendario_state_v8';
 
       const VIRTUAL_SERVICES = [
         {
@@ -938,7 +1028,34 @@
         const tomorrowIso = DAYS[1].iso;
         return {
           mode: 'client',
+          currentUserId: null,
           trainerPin: '2026',
+          users: [
+            {
+              id: 'u_trainer',
+              name: 'Emmanuel Rodríguez',
+              email: 'emmanuel@awocalendario.com',
+              phone: '+57 300 000 0000',
+              password: '2026',
+              role: 'trainer'
+            },
+            {
+              id: 'u_carlos',
+              name: 'Carlos Méndez',
+              email: 'carlos@ejemplo.com',
+              phone: '+57 300 123 4567',
+              password: '1234',
+              role: 'client'
+            },
+            {
+              id: 'u_laura',
+              name: 'Laura Gómez',
+              email: 'laura@ejemplo.com',
+              phone: '+57 311 456 7890',
+              password: '1234',
+              role: 'client'
+            }
+          ],
           clientTab: 'booking',
           selectedVirtualServiceId: 'virtual_1a1',
           virtualDateIso: todayIso,
@@ -1068,6 +1185,8 @@
           if (!DAYS.some(d => d.iso === parsed.virtualDateIso)) parsed.virtualDateIso = DAYS[0].iso;
           if (!parsed.weekendCompleted || typeof parsed.weekendCompleted !== 'object') parsed.weekendCompleted = {};
           if (!parsed.trainerPin) parsed.trainerPin = '2026';
+          if (!Array.isArray(parsed.users) || parsed.users.length === 0) parsed.users = getDefaultState().users;
+          if (parsed.currentUserId && !parsed.users.some(u => u.id === parsed.currentUserId)) parsed.currentUserId = null;
           if (!Array.isArray(parsed.packages)) parsed.packages = getDefaultState().packages;
           if (!Array.isArray(parsed.routines)) parsed.routines = [];
           if (!Array.isArray(parsed.draftExercises) || parsed.draftExercises.length === 0) {
@@ -1099,6 +1218,28 @@
       let pinModalMode = 'unlock'; // 'unlock' | 'change'
 
       // DOM References
+      const viewAuth = document.getElementById('view-auth');
+      const headerUserControls = document.getElementById('header-user-controls');
+      const headerUserBadge = document.getElementById('header-user-badge');
+      const trainerModeSwitcher = document.getElementById('trainer-mode-switcher');
+      const btnLogout = document.getElementById('btn-logout');
+
+      const authTabLogin = document.getElementById('auth-tab-login');
+      const authTabRegister = document.getElementById('auth-tab-register');
+      const loginForm = document.getElementById('login-form');
+      const loginEmail = document.getElementById('login-email');
+      const loginPassword = document.getElementById('login-password');
+      const loginError = document.getElementById('login-error');
+      const registerForm = document.getElementById('register-form');
+      const regName = document.getElementById('reg-name');
+      const regEmail = document.getElementById('reg-email');
+      const regPhone = document.getElementById('reg-phone');
+      const regPassword = document.getElementById('reg-password');
+      const regError = document.getElementById('reg-error');
+
+      const kpiRegisteredUsers = document.getElementById('kpi-registered-users');
+      const trainerUsersList = document.getElementById('trainer-users-list');
+
       const viewClient = document.getElementById('view-client');
       const viewTrainer = document.getElementById('view-trainer');
       const btnModeClient = document.getElementById('btn-mode-client');
@@ -1224,6 +1365,32 @@
           .replace(/'/g, '&#39;');
       }
 
+      function getCurrentUser() {
+        if (!state.currentUserId) return null;
+        return state.users.find(u => u.id === state.currentUserId) || null;
+      }
+
+      function renderTrainerUsers() {
+        const clients = state.users.filter(u => u.role === 'client');
+        kpiRegisteredUsers.textContent = `${clients.length} cliente(s)`;
+        if (clients.length === 0) {
+          trainerUsersList.innerHTML = '<p class="text-sm text-slate-500 py-2">Aún no hay clientes registrados.</p>';
+          return;
+        }
+        trainerUsersList.innerHTML = clients.map(u => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(u.name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(u.email)} · ${escapeHtml(u.phone)}</p>
+            </div>
+            <a href="${buildWhatsAppUrl(u.phone, `Hola ${u.name}, te escribo desde Awo Calendario.`)}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+              WhatsApp
+            </a>
+          </div>
+        `).join('');
+      }
+
       function getService(id) {
         return SERVICES.find(s => s.id === id) || VIRTUAL_SERVICES.find(s => s.id === id) || SERVICES[0];
       }
@@ -1258,9 +1425,27 @@
       }
 
       function renderMode() {
-        if (state.mode === 'trainer' && !trainerUnlocked) {
+        const user = getCurrentUser();
+        if (!user) {
+          viewAuth.classList.remove('hidden');
+          viewClient.classList.add('hidden');
+          viewTrainer.classList.add('hidden');
+          headerUserControls.classList.add('hidden');
+          return;
+        }
+        viewAuth.classList.add('hidden');
+        headerUserControls.classList.remove('hidden');
+        headerUserBadge.textContent = `${user.name} (${user.role === 'trainer' ? 'Entrenador' : 'Cliente'})`;
+
+        if (user.role === 'trainer') {
+          trainerModeSwitcher.classList.remove('hidden');
+          trainerUnlocked = true;
+        } else {
+          trainerModeSwitcher.classList.add('hidden');
+          trainerUnlocked = false;
           state.mode = 'client';
         }
+
         if (state.mode === 'client') {
           viewClient.classList.remove('hidden');
           viewTrainer.classList.add('hidden');
@@ -1373,7 +1558,8 @@
       }
 
       function renderMyBookings() {
-        const mine = state.bookings.filter(b => b.isMine);
+        const curUser = getCurrentUser();
+        const mine = state.bookings.filter(b => curUser && curUser.role === 'client' ? (b.userId === curUser.id || (b.clientName || '').toLowerCase() === curUser.name.toLowerCase()) : b.isMine);
         clientBookingsBadge.textContent = mine.length;
 
         if (state.showMyBookings) {
@@ -1526,7 +1712,8 @@
       }
 
       function renderClientPaymentAndSupplements() {
-        const myPendingPay = state.paymentReminders.find(p => p.isMine && p.status === 'pending');
+        const curUserPay = getCurrentUser();
+        const myPendingPay = state.paymentReminders.find(p => p.status === 'pending' && (curUserPay && curUserPay.role === 'client' ? (p.clientName || '').toLowerCase() === curUserPay.name.toLowerCase() : p.isMine));
         if (myPendingPay) {
           clientPaymentBanner.classList.remove('hidden');
           clientPaymentText.textContent = `${myPendingPay.concept} (${myPendingPay.amount}) · ${myPendingPay.dueDate}`;
@@ -1557,7 +1744,8 @@
           </div>
         `).join('');
 
-        const mineSupps = state.supplementRequests.filter(s => s.isMine);
+        const curUserSupp = getCurrentUser();
+        const mineSupps = state.supplementRequests.filter(s => curUserSupp && curUserSupp.role === 'client' ? (s.clientName || '').toLowerCase() === curUserSupp.name.toLowerCase() : s.isMine);
         clientSupplementsBadge.textContent = `${mineSupps.length} en lista`;
         if (mineSupps.length === 0) {
           clientSupplementsListEl.innerHTML = '';
@@ -1883,6 +2071,7 @@
         renderVirtualTab();
         renderWeekendTab();
         renderTrainerView();
+        renderTrainerUsers();
         renderTrainerPackages();
         renderTrainerPaymentsAndSupplements();
         renderRoutines();
@@ -1899,6 +2088,11 @@
           dateIso: day.iso,
           time
         };
+        const activeU = getCurrentUser();
+        if (activeU && activeU.role === 'client') {
+          inputName.value = activeU.name;
+          inputPhone.value = activeU.phone;
+        }
         modalServiceTitle.textContent = `${service.name} (${service.duration})`;
         modalDatetimeLabel.textContent = `${day.fullLabel} · ${formatHourLabel(time)}`;
         bookingModal.classList.remove('hidden');
@@ -1914,6 +2108,78 @@
       }
 
       // Event Listeners
+      authTabLogin.addEventListener('click', () => {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        authTabLogin.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm';
+        authTabRegister.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      authTabRegister.addEventListener('click', () => {
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        authTabRegister.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-slate-900 text-white shadow-sm';
+        authTabLogin.className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        loginError.classList.add('hidden');
+        const email = loginEmail.value.trim().toLowerCase();
+        const password = loginPassword.value;
+        const user = state.users.find(u => (u.email || '').toLowerCase() === email && u.password === password);
+        if (!user) {
+          loginError.textContent = 'Correo o contraseña incorrectos.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+        state.currentUserId = user.id;
+        state.mode = user.role === 'trainer' ? 'trainer' : 'client';
+        trainerUnlocked = user.role === 'trainer';
+        loginForm.reset();
+        saveState();
+        renderAll();
+        showToast(`¡Hola, ${user.name}!`);
+      });
+
+      registerForm.addEventListener('submit', e => {
+        e.preventDefault();
+        regError.classList.add('hidden');
+        const name = regName.value.trim();
+        const email = regEmail.value.trim().toLowerCase();
+        const phone = regPhone.value.trim();
+        const password = regPassword.value;
+        if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
+          regError.textContent = 'Ya existe una cuenta registrada con ese correo.';
+          regError.classList.remove('hidden');
+          return;
+        }
+        const newUser = {
+          id: 'u_' + Date.now(),
+          name,
+          email,
+          phone,
+          password,
+          role: 'client'
+        };
+        state.users.push(newUser);
+        state.currentUserId = newUser.id;
+        state.mode = 'client';
+        trainerUnlocked = false;
+        registerForm.reset();
+        saveState();
+        renderAll();
+        showToast(`¡Cuenta creada! Bienvenido/a, ${name}.`);
+      });
+
+      btnLogout.addEventListener('click', () => {
+        state.currentUserId = null;
+        trainerUnlocked = false;
+        state.mode = 'client';
+        saveState();
+        renderAll();
+        showToast('Sesión cerrada.', 'info');
+      });
       btnModeClient.addEventListener('click', () => {
         state.mode = 'client';
         saveState();
@@ -1956,6 +2222,8 @@
             return;
           }
           state.trainerPin = entered;
+          const tu = state.users.find(u => u.role === 'trainer');
+          if (tu) tu.password = entered;
           saveState();
           closePinModal();
           showToast('PIN actualizado correctamente.');
@@ -2053,6 +2321,11 @@
           time: btn.dataset.bookVirtualTime
         };
         modalServiceTitle.textContent = `${service.name} (${service.duration})`;
+        const activeUV = getCurrentUser();
+        if (activeUV && activeUV.role === 'client') {
+          inputName.value = activeUV.name;
+          inputPhone.value = activeUV.phone;
+        }
         modalDatetimeLabel.textContent = `${day.fullLabel} · ${formatHourLabel(btn.dataset.bookVirtualTime)}`;
         inputModality.value = 'Online';
         bookingModal.classList.remove('hidden');
@@ -2093,7 +2366,7 @@
         if (!item) return;
         state.supplementRequests.push({
           id: 's_' + Date.now(),
-          clientName: 'Cliente (Tú)',
+          clientName: getCurrentUser() ? getCurrentUser().name : 'Cliente',
           supplementName: item.name,
           price: item.price,
           intent: btn.dataset.suppIntent,
@@ -2416,6 +2689,7 @@
           paymentStatus: inputPaymentStatus.value,
           notes: inputNotes.value.trim(),
           createdAt: Date.now(),
+          userId: getCurrentUser() ? getCurrentUser().id : null,
           isMine: true
         });
         state.showMyBookings = true;
